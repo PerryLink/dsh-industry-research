@@ -144,7 +144,7 @@
   },
   "scripts": {
     "coverage": "vitest run --coverage",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run verify:self-contained && pnpm run check:lockfile",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && node scripts/check-readme-sync.mjs && pnpm run verify:skills && pnpm run build && pnpm run test:coverage && pnpm run verify:artifacts",
     "build": "node scripts/prepare.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "typecheck:ci": "tsc -p tsconfig.ci.json --noEmit",
