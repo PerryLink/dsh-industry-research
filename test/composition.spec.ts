@@ -1,7 +1,8 @@
 /**
  * Real Loader composition suite: an independent process mounts the Loader
- * over a cordis.yml with the real harness service rows (session /
- * system-prompt / tools / skill) plus the plugin row pointing at the built
+ * over a cordis.yml with the real harness service rows (session-store /
+ * session-data-persisted / session-projection / system-prompt / tools /
+ * tool-registry-native / skill) plus the plugin row pointing at the built
  * `lib/index.js`. Asserts the four tools and two skills through the
  * authoritative registries, one real industry_map write, the loud
  * industry_track failure without ctx.web, invalid-config rejection, and the
@@ -22,13 +23,23 @@ const builtEntry = join(repositoryRoot, 'lib', 'index.js')
 
 const temporaryRoot = mkdtempSync(join(tmpdir(), 'dsh-ir-loader-'))
 
+/** The alpha.4 session seam: store + data provider + projection registry. */
+const sessionRows = [
+  '- id: session',
+  "  name: '@deepseek-ai/dsh-session-store'",
+  '- id: session-data-persisted',
+  "  name: '@deepseek-ai/dsh-session-data-persisted'",
+  '- id: session-projection',
+  "  name: '@deepseek-ai/dsh-session-projection'",
+]
+
 /** One cordis.yml: real harness service rows, then the plugin row. */
 function configFor(pluginRow: string, configLines: string[] = []): string {
   return [
-    "- name: '@deepseek-ai/dsh-session'",
+    ...sessionRows,
     "- name: '@deepseek-ai/dsh-system-prompt'",
     "- name: '@deepseek-ai/dsh-tools'",
-    "- name: '@deepseek-ai/dsh-tool-executor-native'",
+    "- name: '@deepseek-ai/dsh-tool-registry-native'",
     "- name: '@deepseek-ai/dsh-skill'",
     `- name: ${JSON.stringify(pluginRow)}`,
     ...(configLines.length > 0 ? ['  config:', ...configLines.map(line => `    ${line}`)] : []),

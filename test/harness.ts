@@ -1,7 +1,7 @@
 /**
  * Shared test harness: REAL Cordis `Context`, REAL `SessionStore`/`Session`
  * with a per-suite temp workspace as the session cwd, the REAL
- * SystemPrompt/ToolRuntime/SkillRegistry from the 0.1.5-alpha.1 peers, and the
+ * SystemPrompt/ToolRuntime/SkillRegistry from the 0.2.3-alpha.4 peers, and the
  * REAL `WebRuntime` seam when a suite mounts web (providers at that pluggable
  * edge are scripted, exactly as the harness's own tool-web tests do). The
  * optional `ctx.researchReport` engine is mounted through the REAL Cordis
@@ -13,10 +13,14 @@ import { Context, Service } from '@deepseek-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import SessionStore, { SessionId, type Session } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import type { Session, SessionHeaderMeta } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import WebRuntime from '@deepseek-ai/dsh-web'
 import type { WebFetchProvider, WebSearchProvider } from '@deepseek-ai/dsh-web'
@@ -39,6 +43,36 @@ export interface BaseHarness {
 const TEMP_PREFIX = 'dsh-industry-research-test-'
 
 /**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return,
+ * `session/created` announced). The effect releases the store entry and the
+ * data on unload.
+ * @param ctx - context owning the mounted `SessionStore`.
+ * @param id - explicit session id (the alpha.4 API has no auto-id).
+ * @param meta - header fields (the harness passes the temp workspace cwd).
+ * @returns the entered and announced session.
+ */
+function createSession(ctx: Context, id: SessionId, meta?: SessionHeaderMeta): Session {
+  const header = buildSessionHeader(id, meta)
+  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'test: createSession')
+  return session
+}
+
+/**
  * Mount the real services the plugin injects, plus a real session rooted in a
  * fresh temp workspace and a minimal agent for tool execution.
  * @param sessionId - session id to create (defaults to `ir-harness`).
@@ -47,12 +81,14 @@ const TEMP_PREFIX = 'dsh-industry-research-test-'
 export async function mountBase(sessionId = 'ir-harness'): Promise<BaseHarness> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
+  await ctx.plugin(SessionProjectionRegistry)
   const workspace = await mkdtemp(path.join(tmpdir(), TEMP_PREFIX))
-  const session = ctx.sessions.create(SessionId(sessionId), { meta: { cwd: workspace } })
+  const session = createSession(ctx, SessionId(sessionId), { cwd: workspace })
   await ctx.plugin(SystemPrompt, { personaPrefix: '' })
   await ctx.plugin(ToolRuntime)
-  // 0.2.2: raw batch execution lives behind a pluggable executor.
-  await ctx.plugin(NativeToolExecutor)
+  // 0.2.3-alpha.4: tools execute through a root registry; the deployment
+  // default is the native registry plugin.
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(SkillRegistry)
   const agent = {
     session,

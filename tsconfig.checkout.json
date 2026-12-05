@@ -14,6 +14,15 @@
       "@deepseek-ai/dsh-session": [
         "../../../../deepseek-harness/packages/core/session/lib/types/index.d.ts"
       ],
+      "@deepseek-ai/dsh-session-store": [
+        "../../../../deepseek-harness/packages/core/session-store/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/dsh-session-data": [
+        "../../../../deepseek-harness/packages/core/session-data/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/dsh-session-projection": [
+        "../../../../deepseek-harness/packages/session/session-projection/lib/types/index.d.ts"
+      ],
       "@deepseek-ai/dsh-skill": [
         "../../../../deepseek-harness/packages/skill/skill/lib/types/index.d.ts"
       ],
@@ -25,6 +34,9 @@
       ],
       "@deepseek-ai/dsh-tools": [
         "../../../../deepseek-harness/packages/core/tools/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/dsh-tool-registry-native": [
+        "../../../../deepseek-harness/packages/core/tool-registry-native/lib/types/index.d.ts"
       ],
       "@deepseek-ai/dsh-web": [
         "../../../../deepseek-harness/packages/web/web/lib/types/index.d.ts"

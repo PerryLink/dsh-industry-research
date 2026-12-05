@@ -15,7 +15,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import { createRequire } from 'node:module'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -39,6 +40,35 @@ const configPath = resolve(configArgument)
 // Resolve bare package rows from this repository's dependency tree so the
 // composition works with config files written anywhere (e.g. a temp dir).
 const configRequire = createRequire(resolve(import.meta.dirname, '../package.json'))
+
+/**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return,
+ * `session/created` announced). The effect releases the store entry and the
+ * data on unload.
+ * @param {import('@deepseek-ai/cordis').Context} ctx - context owning the store.
+ * @param {import('@deepseek-ai/dsh-session').SessionId} id - explicit session id.
+ * @param {import('@deepseek-ai/dsh-session').SessionHeaderMeta} [meta] - header fields.
+ */
+function createSession(ctx, id, meta) {
+  const header = buildSessionHeader(id, meta)
+  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'loader-runner: createSession')
+  return session
+}
 
 const workspace = mkdtempSync(join(tmpdir(), 'dsh-industry-research-loader-'))
 const ctx = new Context()
@@ -65,8 +95,7 @@ try {
   await rethrowFirstFailedRow()
 
   // Authoritative registries carry the plugin's contributions.
-  const schemas = ctx.tools.schemas()
-  const names = schemas.map(schema => schema.name)
+  const names = ctx.tools.getAll().map(tool => tool.name)
   for (const tool of ['industry_map', 'industry_track', 'company_scan', 'industry_report']) {
     if (!names.includes(tool)) {
       throw new Error(`Loader composition: ${tool} tool is missing from the tools registry`)
@@ -80,7 +109,7 @@ try {
     }
   }
 
-  const session = ctx.sessions.create(SessionId('dsh-industry-research-loader-runner'), { meta: { cwd: workspace } })
+  const session = createSession(ctx, SessionId('dsh-industry-research-loader-runner'), { cwd: workspace })
   const agent = /** @type {any} */ ({
     id: session.id,
     options: { provider: 'deepseek', model: 'demo-model' },
