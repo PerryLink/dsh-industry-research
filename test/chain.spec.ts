@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { chainGaps, validateChainMap, validateStatus } from '../src/chain.ts'
 import type { ChainMap } from '../src/chain.ts'
+import type { SourceEntry } from '../src/sources.ts'
 
 /** A minimal valid map used as the mutation base. */
 function validMap(): ChainMap {
@@ -64,7 +65,31 @@ describe('validateChainMap', () => {
     map.nodes[0]!.metrics.push({ key: '坏值', value: Number.NaN, sourceRef: 'S1' })
     expect(validateChainMap(map).some(problem => problem.includes('non-finite'))).toBe(true)
   })
+
+  it('rejects a sourceRef that does not resolve to a registered source', () => {
+    const map = validMap()
+    map.nodes[0]!.metrics[0]!.sourceRef = 'S99'
+    const problems = validateChainMap(map, new Date('2026-08-24T00:00:00.000Z'), [source('S1')])
+    expect(problems.some(problem => problem.includes('S99') && problem.includes('not registered'))).toBe(true)
+  })
+
+  it('accepts a registered ref or a registered origin', () => {
+    const map = validMap()
+    expect(validateChainMap(map, new Date('2026-08-24T00:00:00.000Z'), [source('S1')])).toEqual([])
+    map.nodes[0]!.metrics[0]!.sourceRef = 'https://example.test/S1'
+    expect(validateChainMap(map, new Date('2026-08-24T00:00:00.000Z'), [source('S1')])).toEqual([])
+  })
+
+  it('rejects a value backed by a model-authored note', () => {
+    const problems = validateChainMap(validMap(), new Date('2026-08-24T00:00:00.000Z'), [source('S1', 'model-note')])
+    expect(problems.some(problem => problem.includes('model-note') && problem.includes('cannot back a numeric value'))).toBe(true)
+  })
 })
+
+/** One source entry for the provenance tests. */
+function source(ref: string, kind: SourceEntry['kind'] = 'workspace-file'): SourceEntry {
+  return { ref, origin: `https://example.test/${ref}`, sha256: 'ab'.repeat(32), capturedAt: '2026-08-24T00:00:00.000Z', kind }
+}
 
 describe('status assertion', () => {
   const NOW = new Date('2026-08-24T00:00:00.000Z')

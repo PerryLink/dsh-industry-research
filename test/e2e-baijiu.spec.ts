@@ -107,6 +107,9 @@ describe('白酒 end-to-end (offline, fixtures)', () => {
     expect(manifest.engine).toBe('builtin-fallback')
     expect(manifest.evidence.some(item => item.id === 'E-chain')).toBe(true)
     expect(manifest.evidence.some(item => item.id === 'E-company-样例酒业')).toBe(true)
+    // Evidence origins are root-relative: a shared report carries no local path.
+    for (const item of manifest.evidence) expect(item.origin.startsWith('/')).toBe(false)
+    expect(markdown).not.toContain(base.workspace)
     const sourcedClaims = manifest.claims.filter(claim => /\d/u.test(claim.text))
     for (const claim of sourcedClaims) {
       expect(claim.text).toContain('120.5')

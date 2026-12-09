@@ -9,12 +9,15 @@
  */
 
 import type { LoadedArtifacts, ReportDraft } from './report.ts'
+import { resolveCitation } from './provenance.ts'
 
 /**
  * Run the deterministic adversarial scan. Findings cover: claims referencing
  * unknown evidence (dead links), chain metrics with a value but no `sourceRef`
- * or no `asOf`, chain nodes with a `status` but no `statusAsOf`, and card
- * metrics missing `source`/`asOf` or asserting a `status` without a date.
+ * or no `asOf`, citations that do not resolve to a registered source (or that
+ * cite a model-authored note), snippet-only citations, chain nodes with a
+ * `status` but no `statusAsOf`, and card metrics missing `source`/`asOf` or
+ * asserting a `status` without a date.
  * @param draft - the report draft under review.
  * @param artifacts - the source artifacts the report assembles from.
  * @param evidenceIds - registered evidence ids.
@@ -35,6 +38,10 @@ export function adversarialCheck(draft: ReportDraft, artifacts: LoadedArtifacts,
       for (const [index, metric] of node.metrics.entries()) {
         if (metric.value !== undefined && (typeof metric.sourceRef !== 'string' || metric.sourceRef.trim().length === 0)) {
           findings.push(`chain node "${node.id}" metric[${index}] carries a value without a sourceRef`)
+        } else if (metric.value !== undefined && metric.sourceRef !== undefined) {
+          const citation = resolveCitation(artifacts.sources, metric.sourceRef, `chain node "${node.id}" metric[${index}]`)
+          if (citation.problem !== undefined) findings.push(citation.problem)
+          else if (citation.note !== undefined) findings.push(citation.note)
         }
         if (metric.value !== undefined && (typeof metric.asOf !== 'string' || metric.asOf.trim().length === 0)) {
           findings.push(`chain node "${node.id}" metric[${index}] carries a value without an asOf`)
@@ -49,6 +56,10 @@ export function adversarialCheck(draft: ReportDraft, artifacts: LoadedArtifacts,
     for (const [index, metric] of (card.metrics ?? []).entries()) {
       if (typeof metric.source !== 'string' || metric.source.trim().length === 0) {
         findings.push(`company card "${card.name}" metric[${index}] carries a value without a source`)
+      } else {
+        const citation = resolveCitation(artifacts.sources, metric.source, `company card "${card.name}" metric[${index}]`)
+        if (citation.problem !== undefined) findings.push(citation.problem)
+        else if (citation.note !== undefined) findings.push(citation.note)
       }
       if (typeof metric.asOf !== 'string' || metric.asOf.trim().length === 0) {
         findings.push(`company card "${card.name}" metric[${index}] carries a value without an asOf`)

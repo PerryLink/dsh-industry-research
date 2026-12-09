@@ -4,6 +4,13 @@
 
 - Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
 
+### Fixed
+
+- **Source provenance is verified, not asserted.** `sourceRef` must now resolve to a registered `sources.json` ref or origin in chain validation, the report delivery contract, and the adversarial check; an unknown `S99` no longer ships as “来源 S99”.
+- **Model notes and search snippets are typed.** `SourceEntry` carries `kind` (`model-note` / `search-snippet` / `fetched-page` / `workspace-file`); a `model-note` can never back a numeric value, and snippet-only citations are annotated in the report appendix, manifest, claims, and machine check.
+- **Reports no longer leak absolute local paths.** Evidence and source-registry origins render root-relative in the report, appendix B, and manifest.
+- README compatibility table now states one verified line (0.2.3-alpha.4), the correct `engines.dsh` key and full three-clause range, and the 0.2.3 peer clause; `dshWorkshop.compatibility.dshVersions` now lists 0.2.3-alpha.4 too.
+
 ## [0.3.29] - 2026-11-22
 
 ### Changed

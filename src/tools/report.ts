@@ -25,7 +25,7 @@ import type { LoadedArtifacts, ReportDraft } from '../report.ts'
 import { AUTO_SECTIONS } from '../report.ts'
 import type { AutoSection } from '../report.ts'
 import { lookupJobs } from '../jobs.ts'
-import { chainPathOf, companyDirOf, industryDirOf, reportsDirOf, timelinePathOf, versionsPathOf, workspaceOf } from '../toolkit.ts'
+import { chainPathOf, companyDirOf, industryDirOf, reportsDirOf, sourcesPathOf, timelinePathOf, versionsPathOf, workspaceOf } from '../toolkit.ts'
 import { recordVersion, rootRelative, verifyVersion } from '../versions.ts'
 import { lookupEngine } from '../engine-bridge.ts'
 import type { AssembleReportResult } from '../engine-bridge.ts'
@@ -33,6 +33,7 @@ import type { ChainMap } from '../chain.ts'
 import { chainGaps } from '../chain.ts'
 import { readTimeline } from '../timeline.ts'
 import type { ReportEventPayload } from '../events.ts'
+import { loadSources } from '../sources.ts'
 
 /** The red-team review outcome attached to a report. */
 export type ReviewOutcome = { mode: 'job'; jobId: string } | { mode: 'skipped'; note: string }
@@ -126,7 +127,8 @@ const DRAFT_PARAMETER = {
 export async function loadArtifacts(config: ResolvedConfig, cwd: string, industry: string, companies?: readonly string[]): Promise<LoadedArtifacts> {
   const { root, dir } = industryDirOf(config, cwd, industry)
   const gaps: string[] = []
-  const artifacts: LoadedArtifacts = { cards: [], gaps }
+  const artifacts: LoadedArtifacts = { cards: [], sources: [], gaps }
+  artifacts.sources = (await loadSources(sourcesPathOf(dir))).items
 
   const chainPath = chainPathOf(dir)
   let chainContent: string | undefined
@@ -270,7 +272,7 @@ export function buildIndustryReportTool(ctx: Context, config: ResolvedConfig) {
       const { root, dir, name } = industryDirOf(config, cwd, args.industry)
       const generatedAt = new Date().toISOString()
       const artifacts = await loadArtifacts(config, cwd, name, args.companies)
-      const evidence = buildEvidence(artifacts, generatedAt)
+      const evidence = buildEvidence(artifacts, generatedAt, root)
       const evidenceIds = new Set(evidence.map(item => item.id))
 
       let draft: ReportDraft
@@ -386,7 +388,7 @@ export function buildIndustryReportTool(ctx: Context, config: ResolvedConfig) {
         const reportsDir = reportsDirOf(dir)
         const dirName = reportDirName(new Date(), candidate => existsSync(join(reportsDir, candidate)))
         const reportDir = join(reportsDir, dirName)
-        const { reportPath, manifestPath } = await writeFallbackReport(reportDir, name, draft, evidence, artifacts.gaps, generatedAt, machineCheck, synthesis)
+        const { reportPath, manifestPath } = await writeFallbackReport(reportDir, name, draft, evidence, artifacts.gaps, generatedAt, machineCheck, synthesis, artifacts.sources, root)
         await recordVersion(versionsPath, rootRelative(root, reportPath), await readFile(reportPath, 'utf8'), generatedAt)
         await recordVersion(versionsPath, rootRelative(root, manifestPath), await readFile(manifestPath, 'utf8'), generatedAt)
         value = {

@@ -189,12 +189,12 @@ export function buildIndustryMapTool(ctx: Context, config: ResolvedConfig) {
         const notePath = join(notesDir, `seed-${now.replaceAll(':', '-')}.md`)
         const noteContent = `# 种子笔记（${now}）\n\n${args.seed.trim()}\n`
         await writeFile(notePath, noteContent, 'utf8')
-        seedRefs.push(registerSource(registry, notePath, noteContent, now, 'seed note'))
+        seedRefs.push(registerSource(registry, notePath, noteContent, now, 'seed note', { kind: 'model-note' }))
       }
       for (const file of args.seedFiles ?? []) {
         const absolute = resolveWorkspaceFile(cwd, file)
         const content = await readFile(absolute, 'utf8')
-        seedRefs.push(registerSource(registry, absolute, content, now, 'seed file'))
+        seedRefs.push(registerSource(registry, absolute, content, now, 'seed file', { kind: 'workspace-file' }))
       }
 
       let webDigest: WebSource[] | null = null
@@ -216,7 +216,7 @@ export function buildIndustryMapTool(ctx: Context, config: ResolvedConfig) {
             webDigest = [...outcome.sources]
             for (const source of outcome.sources) {
               const digest = `${source.title ?? ''}\n${source.snippet ?? ''}`
-              seedRefs.push(registerSource(registry, source.url, digest, now, source.title))
+              seedRefs.push(registerSource(registry, source.url, digest, now, source.title, { kind: 'search-snippet', contentKind: 'snippet' }))
             }
           } catch (error) {
             webNote = `web 检索失败：${webErrorMessage(error)}`
@@ -229,7 +229,7 @@ export function buildIndustryMapTool(ctx: Context, config: ResolvedConfig) {
       let updated = false
       if (args.chain !== undefined) {
         const candidate = args.chain as ChainMap
-        const problems = validateChainMap(candidate)
+        const problems = validateChainMap(candidate, new Date(), registry.items)
         if (problems.length > 0) {
           throw new Error(`chain 校验失败（${problems.length} 项）：${problems.join('；')}`)
         }

@@ -9,6 +9,8 @@
  */
 
 import { taxonomyEntry } from './taxonomy.ts'
+import { resolveCitation } from './provenance.ts'
+import type { SourceEntry } from './sources.ts'
 
 /** Chain tiers, upstream → downstream. */
 export const CHAIN_TIERS = ['upstream', 'midstream', 'downstream'] as const
@@ -116,12 +118,16 @@ export function validateStatus(status: unknown, statusAsOf: unknown, subject: st
  * existing nodes, every metric carrying a `value` also carries a `sourceRef`
  * (gap slots without a value are always legal), a node `status` carries a
  * valid, non-future `statusAsOf`, and a node `taxonomyCode` hits the built-in
- * taxonomy table.
+ * taxonomy table. When `sources` is supplied, every `sourceRef` must resolve
+ * to a registered entry (a ref or a registered origin) and a `model-note`
+ * entry may never back a value — this is the provenance check `industry_map`
+ * runs before persisting.
  * @param map - the candidate chain map.
  * @param now - the validation instant for the non-future status check (defaults to the call time).
+ * @param sources - the industry's registered sources; omit only for structural-only validation.
  * @returns human-readable validation problems, in encounter order.
  */
-export function validateChainMap(map: ChainMap, now: Date = new Date()): string[] {
+export function validateChainMap(map: ChainMap, now: Date = new Date(), sources?: readonly SourceEntry[]): string[] {
   const problems: string[] = []
   if (typeof map.industry !== 'string' || map.industry.trim().length === 0) {
     problems.push('chain.industry must be a non-empty name')
@@ -157,6 +163,9 @@ export function validateChainMap(map: ChainMap, now: Date = new Date()): string[
         }
         if (typeof metric.sourceRef !== 'string' || metric.sourceRef.trim().length === 0) {
           problems.push(`node "${node.id}" metric "${metric.key}" carries a value without a sourceRef — register the source or mark the slot 待补 (omit value)`)
+        } else if (sources !== undefined) {
+          const citation = resolveCitation(sources, metric.sourceRef, `node "${node.id}" metric "${metric.key}"`)
+          if (citation.problem !== undefined) problems.push(citation.problem)
         }
       }
     }

@@ -28,6 +28,16 @@ async function setup(config: Record<string, unknown> = {}): Promise<BaseHarness>
   return base
 }
 
+/** Pre-register `S1` in the 示例 industry so a chain may cite it. */
+async function seedRegisteredSource(base: BaseHarness): Promise<void> {
+  const industryDir = join(base.workspace, 'industry-research', '示例')
+  await mkdir(industryDir, { recursive: true })
+  await writeFile(join(industryDir, 'sources.json'), `${JSON.stringify({
+    next: 2,
+    items: [{ ref: 'S1', origin: 'https://example.test/source', sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', kind: 'workspace-file' }],
+  }, null, 2)}\n`, 'utf8')
+}
+
 /** Assert the shared object-schema skeleton plus the required top-level fields. */
 function expectObjectSchema(schema: unknown, requiredFields: readonly string[]): void {
   const object = schema as {
@@ -59,6 +69,7 @@ describe('industry_map triple interface', () => {
 
   it('asserts schema, canonical value, and content blocks together', async () => {
     const base = await setup()
+    await seedRegisteredSource(base)
     expectObjectSchema(base.ctx.tools.get('industry_map')?.output.schema, REQUIRED)
 
     const chain: ChainMap = {
@@ -141,6 +152,7 @@ describe('industry_report triple interface', () => {
     const base = await setup()
     const industryDir = join(base.workspace, 'industry-research', '示例')
     await mkdir(industryDir, { recursive: true })
+    await seedRegisteredSource(base)
     await writeFile(join(industryDir, 'chain.json'), `${JSON.stringify({
       industry: '示例',
       nodes: [{ id: 'up', name: '上游', tier: 'upstream', metrics: [{ key: '价格', value: 10, unit: '元', asOf: '2026-01-01', sourceRef: 'S1' }] }],

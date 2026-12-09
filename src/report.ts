@@ -8,7 +8,7 @@
  */
 
 import { writeFile, mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { isIsoDate, validateStatus } from './chain.ts'
 import type { ChainMap } from './chain.ts'
 import { EVIDENCE_CATEGORIES, type EvidenceCategory } from './timeline.ts'
@@ -16,6 +16,9 @@ import type { TimelineEntry } from './timeline.ts'
 import type { CompanyCard } from './company.ts'
 import { DISCLAIMER } from './company.ts'
 import { sha256Of } from './sources.ts'
+import type { SourceEntry } from './sources.ts'
+import { citationLabel, findSource, resolveCitation, sourceKindLabel } from './provenance.ts'
+import { rootRelative } from './versions.ts'
 import type { EvidenceInput, ReportSectionInput } from './engine-bridge.ts'
 import type { PerspectivesSynthesis } from './perspectives.ts'
 
@@ -37,6 +40,8 @@ export interface LoadedArtifacts {
   timeline?: { path: string; content: string; entries: TimelineEntry[] }
   /** Company cards with their raw `card.json` content. */
   cards: Array<{ path: string; content: string; card: CompanyCard }>
+  /** Registered sources (`sources.json`); empty when the industry has none. */
+  sources: SourceEntry[]
   /** Artifact-level gaps (missing map, empty timeline, unreadable cards, …). */
   gaps: string[]
 }
@@ -50,24 +55,32 @@ export type AutoSection = (typeof AUTO_SECTIONS)[number]
 /** How many timeline entries the auto-draft cites with claims. */
 const AUTO_TIMELINE_CLAIMS = 10
 
+/** Render a source origin without leaking an absolute local path (local paths become root-relative). */
+function reportOrigin(origin: string, industryRoot: string | undefined): string {
+  if (industryRoot === undefined || !isAbsolute(origin)) return origin
+  return rootRelative(industryRoot, origin)
+}
+
 /**
  * Build the frozen-contract evidence list from the loaded artifacts: one
  * entry per artifact file, carrying the verbatim content for byte-level
- * checks.
+ * checks. Origins are root-relative (never absolute local paths) so a shared
+ * report cannot leak the user's home directory or workspace layout.
  * @param artifacts - the loaded artifacts.
  * @param capturedAt - ISO-8601 assembly time recorded on every entry.
+ * @param industryRoot - absolute industry-research root the origins are relative to.
  * @returns the evidence list.
  */
-export function buildEvidence(artifacts: LoadedArtifacts, capturedAt: string): EvidenceInput[] {
+export function buildEvidence(artifacts: LoadedArtifacts, capturedAt: string, industryRoot: string): EvidenceInput[] {
   const evidence: EvidenceInput[] = []
   if (artifacts.chain !== undefined) {
-    evidence.push({ id: 'E-chain', title: '产业链结构图 chain.json', origin: artifacts.chain.path, content: artifacts.chain.content, capturedAt })
+    evidence.push({ id: 'E-chain', title: '产业链结构图 chain.json', origin: rootRelative(industryRoot, artifacts.chain.path), content: artifacts.chain.content, capturedAt })
   }
   if (artifacts.timeline !== undefined) {
-    evidence.push({ id: 'E-timeline', title: '政策与动态时间线 timeline.jsonl', origin: artifacts.timeline.path, content: artifacts.timeline.content, capturedAt })
+    evidence.push({ id: 'E-timeline', title: '政策与动态时间线 timeline.jsonl', origin: rootRelative(industryRoot, artifacts.timeline.path), content: artifacts.timeline.content, capturedAt })
   }
   for (const { path, content, card } of artifacts.cards) {
-    evidence.push({ id: `E-company-${card.slug}`, title: `公司速览卡 ${card.name}`, origin: path, content, capturedAt })
+    evidence.push({ id: `E-company-${card.slug}`, title: `公司速览卡 ${card.name}`, origin: rootRelative(industryRoot, path), content, capturedAt })
   }
   return evidence
 }
@@ -115,8 +128,9 @@ const PLACEHOLDER_RE = /\{\{|\}\}|TODO|FIXME|TBD/u
  * claims with evidence), no placeholder residue remains in any text, every
  * status assertion in the source artifacts carries a valid non-future
  * `statusAsOf`, and every value assertion (card metric / chain metric) carries
- * its source and, for cards, a valid non-future `asOf`. Any problem fails loud
- * so a half-assembled report is never emitted.
+ * a source that resolves to a registered entry (a model-authored note never
+ * does), plus a valid non-future `asOf` for cards. Any problem fails loud so a
+ * half-assembled report is never emitted.
  * @param draft - the validated draft.
  * @param artifacts - the loaded artifacts the report assembles from.
  * @param evidenceIds - registered evidence ids.
@@ -154,6 +168,9 @@ export function validateDeliveryContract(draft: ReportDraft, artifacts: LoadedAr
       for (const [metricIndex, metric] of node.metrics.entries()) {
         if (metric.value !== undefined && (typeof metric.sourceRef !== 'string' || metric.sourceRef.trim().length === 0)) {
           problems.push(`delivery contract: chain node "${node.id}" metric[${metricIndex}] carries a value without a sourceRef`)
+        } else if (metric.value !== undefined && metric.sourceRef !== undefined) {
+          const citation = resolveCitation(artifacts.sources, metric.sourceRef, `chain node "${node.id}" metric[${metricIndex}]`)
+          if (citation.problem !== undefined) problems.push(`delivery contract: ${citation.problem}`)
         }
       }
     }
@@ -163,6 +180,9 @@ export function validateDeliveryContract(draft: ReportDraft, artifacts: LoadedAr
     for (const [metricIndex, metric] of (card.metrics ?? []).entries()) {
       if (typeof metric.source !== 'string' || metric.source.trim().length === 0) {
         problems.push(`delivery contract: company card "${card.name}" metric[${metricIndex}] carries a value without a source`)
+      } else {
+        const citation = resolveCitation(artifacts.sources, metric.source, `company card "${card.name}" metric[${metricIndex}]`)
+        if (citation.problem !== undefined) problems.push(`delivery contract: ${citation.problem}`)
       }
       if (typeof metric.asOf !== 'string' || metric.asOf.trim().length === 0) {
         problems.push(`delivery contract: company card "${card.name}" metric[${metricIndex}] carries a value without an asOf`)
@@ -222,9 +242,10 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
           // A reportable numeric claim needs a fully sourced value: source + asOf.
           if (metric.value === undefined || metric.sourceRef === undefined || metric.asOf === undefined) return
           const id = `C-chain-${node.id}-${index}`
+          const sourceLabel = citationLabel(findSource(artifacts.sources, metric.sourceRef), metric.sourceRef)
           claims.push({
             id,
-            text: `${node.name} 的 ${metric.key} 为 ${metric.value}${metric.unit === '%' ? '（单位：%）' : (metric.unit ?? '')}（截至 ${metric.asOf}，来源 ${metric.sourceRef}）`,
+            text: `${node.name} 的 ${metric.key} 为 ${metric.value}${metric.unit === '%' ? '（单位：%）' : (metric.unit ?? '')}（截至 ${metric.asOf}，来源 ${sourceLabel}）`,
             evidenceIds: ['E-chain'],
           })
           metricClaims.push(id)
@@ -302,9 +323,11 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
  * @param generatedAt - ISO-8601 generation time.
  * @param machineCheck - deterministic adversarial-check findings (empty = clean).
  * @param perspectives - the bull/bear synthesis for the multi-perspective section.
+ * @param sources - registered sources rendered as the provenance appendix.
+ * @param industryRoot - when supplied, absolute local source paths render root-relative.
  * @returns the Markdown text.
  */
-export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evidence: readonly EvidenceInput[], generatedAt: string, machineCheck: readonly string[] = [], perspectives: PerspectivesSynthesis = { bull: [], bear: [] }): string {
+export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evidence: readonly EvidenceInput[], generatedAt: string, machineCheck: readonly string[] = [], perspectives: PerspectivesSynthesis = { bull: [], bear: [] }, sources: readonly SourceEntry[] = [], industryRoot?: string): string {
   const lines: string[] = [
     `# ${draft.title}`,
     '',
@@ -331,6 +354,15 @@ export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evi
     }
   } else {
     lines.push('无 claims。')
+  }
+  lines.push('', '## 附录：来源登记表（sources.json）', '')
+  if (sources.length > 0) {
+    lines.push('| ref | 类型 | 内容形态 | 来源 | 说明 | SHA-256 |', '|---|---|---|---|---|---|')
+    for (const source of sources) {
+      lines.push(`| ${source.ref} | ${sourceKindLabel(source.kind)} | ${source.contentKind ?? '全文'} | \`${reportOrigin(source.origin, industryRoot)}\` | ${source.note ?? ''} | \`${source.sha256}\` |`)
+    }
+  } else {
+    lines.push('无已登记来源。')
   }
   lines.push('', '## 多视角（正反方）', '', '### 多方（bull · 利好/支撑）')
   if (perspectives.bull.length > 0) {
@@ -366,6 +398,8 @@ export interface FallbackManifest {
   evidence: Array<{ id: string; title: string; origin: string; sha256: string; capturedAt: string; bytes: number }>
   /** Per-claim records (fallback never verifies, so every claim is unverified). */
   claims: Array<ReportClaim & { status: 'unverified' }>
+  /** Registered sources with their provenance kind (snippet/model-note/fetched/file). */
+  sources: Array<{ ref: string; kind?: string; contentKind?: string; origin: string; note?: string; sha256: string }>
   gaps: string[]
   machineCheck: string[]
   /** The bull/bear synthesis included in the multi-perspective section. */
@@ -382,6 +416,8 @@ export interface FallbackManifest {
  * @param generatedAt - ISO-8601 generation time.
  * @param machineCheck - deterministic adversarial-check findings.
  * @param perspectives - the bull/bear synthesis to embed in report.md + manifest.
+ * @param sources - registered sources to embed in report.md + manifest.
+ * @param industryRoot - when supplied, absolute local source paths render root-relative.
  * @returns the written file paths.
  */
 export async function writeFallbackReport(
@@ -393,6 +429,8 @@ export async function writeFallbackReport(
   generatedAt: string,
   machineCheck: readonly string[] = [],
   perspectives: PerspectivesSynthesis = { bull: [], bear: [] },
+  sources: readonly SourceEntry[] = [],
+  industryRoot?: string,
 ): Promise<{ reportPath: string; manifestPath: string }> {
   await mkdir(reportDir, { recursive: true })
   const reportPath = join(reportDir, 'report.md')
@@ -412,11 +450,19 @@ export async function writeFallbackReport(
       bytes: Buffer.byteLength(item.content, 'utf8'),
     })),
     claims: draft.claims.map(claim => ({ ...claim, status: 'unverified' as const })),
+    sources: sources.map(source => ({
+      ref: source.ref,
+      origin: reportOrigin(source.origin, industryRoot),
+      sha256: source.sha256,
+      ...(source.kind !== undefined ? { kind: source.kind } : {}),
+      ...(source.contentKind !== undefined ? { contentKind: source.contentKind } : {}),
+      ...(source.note !== undefined ? { note: source.note } : {}),
+    })),
     gaps: [...gaps],
     machineCheck: [...machineCheck],
     perspectives: { bull: [...perspectives.bull], bear: [...perspectives.bear] },
   }
-  await writeFile(reportPath, renderFallbackMarkdown(industry, draft, evidence, generatedAt, machineCheck, perspectives), 'utf8')
+  await writeFile(reportPath, renderFallbackMarkdown(industry, draft, evidence, generatedAt, machineCheck, perspectives, sources, industryRoot), 'utf8')
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
   return { reportPath, manifestPath }
 }

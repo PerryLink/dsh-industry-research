@@ -51,6 +51,10 @@ function provideMalformedEngine(base: BaseHarness, value: unknown): void {
 async function seedIndustry(base: BaseHarness): Promise<void> {
   const industryDir = join(base.workspace, 'industry-research', '示例')
   await mkdir(industryDir, { recursive: true })
+  await writeFile(join(industryDir, 'sources.json'), `${JSON.stringify({
+    next: 2,
+    items: [{ ref: 'S1', origin: 'https://example.test/source', sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', kind: 'workspace-file' }],
+  }, null, 2)}\n`, 'utf8')
   await writeFile(join(industryDir, 'chain.json'), `${JSON.stringify({
     industry: '示例',
     nodes: [

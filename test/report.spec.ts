@@ -16,6 +16,7 @@ import type { LoadedArtifacts, ReportDraft } from '../src/report.ts'
 import type { AssembleReportRequest } from '../src/engine-bridge.ts'
 import type { IndustryReportValue } from '../src/tools/report.ts'
 import type { ReportEventPayload } from '../src/events.ts'
+import type { SourceEntry } from '../src/sources.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -34,6 +35,10 @@ async function setup(config: Record<string, unknown> = {}): Promise<BaseHarness>
 async function seedIndustry(base: BaseHarness): Promise<void> {
   const industryDir = join(base.workspace, 'industry-research', '示例')
   await mkdir(industryDir, { recursive: true })
+  await writeFile(join(industryDir, 'sources.json'), `${JSON.stringify({
+    next: 2,
+    items: [{ ref: 'S1', origin: join(base.workspace, 'data', 'source.md'), sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', kind: 'workspace-file' }],
+  }, null, 2)}\n`, 'utf8')
   await writeFile(join(industryDir, 'chain.json'), `${JSON.stringify({
     industry: '示例',
     nodes: [
@@ -53,6 +58,24 @@ async function seedIndustry(base: BaseHarness): Promise<void> {
     sources: [{ path: '/workspace/data/excerpt.md', sha256: 'cd'.repeat(32), bytes: 100, lines: 10 }],
     outline: [], figureCandidates: [{ path: '/workspace/data/excerpt.md', line: 5, text: '2025 年营业收入 120.50 亿元' }],
     webSources: null, gaps: ['风险点待补'], disclaimer: '仅供研究，不构成投资建议',
+  }, null, 2)}\n`, 'utf8')
+}
+
+/** Overwrite the 示例 source registry (citation tests control the kinds). */
+async function writeSources(base: BaseHarness, items: SourceEntry[]): Promise<void> {
+  const industryDir = join(base.workspace, 'industry-research', '示例')
+  await mkdir(industryDir, { recursive: true })
+  await writeFile(join(industryDir, 'sources.json'), `${JSON.stringify({ next: items.length + 1, items }, null, 2)}\n`, 'utf8')
+}
+
+/** Write the 示例 chain.json directly (bypassing map validation for report tests). */
+async function writeChain(base: BaseHarness, sourceRef: string): Promise<void> {
+  const industryDir = join(base.workspace, 'industry-research', '示例')
+  await mkdir(industryDir, { recursive: true })
+  await writeFile(join(industryDir, 'chain.json'), `${JSON.stringify({
+    industry: '示例',
+    nodes: [{ id: 'up', name: '上游原料', tier: 'upstream', metrics: [{ key: '价格', value: 10, unit: '元', asOf: '2026-01-01', sourceRef }] }],
+    edges: [],
   }, null, 2)}\n`, 'utf8')
 }
 
@@ -80,12 +103,14 @@ describe('industry_report builtin-fallback path', () => {
       engine: string
       evidence: Array<{ id: string; sha256: string }>
       claims: Array<{ status: string }>
+      sources: Array<{ ref: string; kind: string }>
       gaps: string[]
     }
     expect(manifest.engine).toBe('builtin-fallback')
     expect(manifest.evidence.map(item => item.id).sort()).toEqual(['E-chain', 'E-company-样例酒业', 'E-timeline'])
     expect(manifest.evidence.every(item => /^[0-9a-f]{64}$/u.test(item.sha256))).toBe(true)
     expect(manifest.claims.every(claim => claim.status === 'unverified')).toBe(true)
+    expect(manifest.sources).toEqual([expect.objectContaining({ ref: 'S1', kind: 'workspace-file' })])
     expect(manifest.gaps.some(gap => gap.includes('占比'))).toBe(true)
     expect(events).toHaveLength(1)
     expect(events[0]?.engine).toBe('builtin-fallback')
@@ -101,6 +126,37 @@ describe('industry_report builtin-fallback path', () => {
     expect(markdown).toContain('缺口与待补')
     expect(markdown).not.toContain('## 产业链结构')
     expect(value.claims).toBe(0)
+  })
+
+  it('writes root-relative evidence origins and never leaks the local workspace path', async () => {
+    const base = await setup()
+    await seedIndustry(base)
+    const result = await callTool(base, 'industry_report', { industry: '示例' })
+    const value = result.value as unknown as IndustryReportValue
+    const manifest = JSON.parse(await readFile(value.manifestPath!, 'utf8')) as { evidence: Array<{ id: string; origin: string }> }
+    expect(manifest.evidence.map(item => item.origin).sort()).toEqual([
+      'companies/样例酒业/card.json',
+      '示例/chain.json',
+      '示例/timeline.jsonl',
+    ])
+    for (const item of manifest.evidence) expect(item.origin.startsWith('/')).toBe(false)
+    const markdown = await readFile(value.reportPath!, 'utf8')
+    expect(markdown).not.toContain(base.workspace)
+  })
+
+  it('renders snippet provenance in the appendix, the manifest, and the claim text', async () => {
+    const base = await setup()
+    await writeSources(base, [{ ref: 'S1', origin: 'https://search.test/result', sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', kind: 'search-snippet', contentKind: 'snippet', note: '产业链分析' }])
+    await writeChain(base, 'S1')
+    const result = await callTool(base, 'industry_report', { industry: '示例' })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryReportValue
+    const markdown = await readFile(value.reportPath!, 'utf8')
+    expect(markdown).toContain('来源登记表')
+    expect(markdown).toContain('搜索摘要')
+    expect(markdown).toContain('页面未抓取')
+    const manifest = JSON.parse(await readFile(value.manifestPath!, 'utf8')) as { sources: Array<{ ref: string; kind: string; contentKind: string }> }
+    expect(manifest.sources[0]).toEqual(expect.objectContaining({ ref: 'S1', kind: 'search-snippet', contentKind: 'snippet' }))
   })
 })
 
@@ -201,13 +257,13 @@ describe('validateDeliveryContract', () => {
 
   it('accepts a complete draft over clean artifacts', () => {
     const draft: ReportDraft = { title: 't', sections: [{ heading: 'h', paragraphs: [{ text: 'x' }] }], claims: [{ id: 'C1', text: 'y', evidenceIds: ['E-chain'] }] }
-    const artifacts: LoadedArtifacts = { cards: [], gaps: [] }
+    const artifacts: LoadedArtifacts = { cards: [], sources: [], gaps: [] }
     expect(validateDeliveryContract(draft, artifacts, evidenceIds)).toEqual([])
   })
 
   it('flags placeholder residue and empty blocks', () => {
     const draft: ReportDraft = { title: 't', sections: [{ heading: 'h', paragraphs: [{ text: '{{todo}}' }] }], claims: [] }
-    const artifacts: LoadedArtifacts = { cards: [], gaps: [] }
+    const artifacts: LoadedArtifacts = { cards: [], sources: [], gaps: [] }
     const problems = validateDeliveryContract(draft, artifacts, evidenceIds)
     expect(problems.some(problem => problem.includes('placeholder'))).toBe(true)
     expect(validateDeliveryContract({ title: '', sections: [{ heading: 'h', paragraphs: [{ text: 'x' }] }], claims: [] }, artifacts, evidenceIds).some(problem => problem.includes('title'))).toBe(true)
@@ -215,11 +271,29 @@ describe('validateDeliveryContract', () => {
 
   it('flags a card metric value without an asOf', () => {
     const artifacts: LoadedArtifacts = {
+      sources: [],
       cards: [{ path: '/c', content: '', card: { name: 'A', slug: 'A', asOf: '2026-08-19T00:00:00.000Z', sources: [], outline: [], figureCandidates: [], webSources: null, gaps: [], disclaimer: 'x', metrics: [{ key: '股价', value: 1, asOf: '', source: 'S1' }] } }],
       gaps: [],
     }
     const draft: ReportDraft = { title: 't', sections: [{ heading: 'h', paragraphs: [{ text: 'x' }] }], claims: [] }
     expect(validateDeliveryContract(draft, artifacts, evidenceIds).some(problem => problem.includes('without an asOf'))).toBe(true)
+  })
+
+  it('rejects an unregistered sourceRef and a model-note backing a value', () => {
+    const draft: ReportDraft = { title: 't', sections: [{ heading: 'h', paragraphs: [{ text: 'x' }] }], claims: [] }
+    const artifacts = (sourceRef: string, kind: SourceEntry['kind']): LoadedArtifacts => ({
+      cards: [],
+      gaps: [],
+      sources: [{ ref: 'S1', origin: '/workspace/source.md', sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', ...(kind === undefined ? {} : { kind }) }],
+      chain: {
+        path: '/c',
+        content: '',
+        map: { industry: 'x', nodes: [{ id: 'a', name: 'A', tier: 'upstream', metrics: [{ key: '价格', value: 10, asOf: '2026-08-01', sourceRef }] }], edges: [] },
+      },
+    })
+    expect(validateDeliveryContract(draft, artifacts('S99', 'workspace-file'), evidenceIds).some(problem => problem.includes('S99') && problem.includes('not registered'))).toBe(true)
+    expect(validateDeliveryContract(draft, artifacts('S1', 'model-note'), evidenceIds).some(problem => problem.includes('model-note'))).toBe(true)
+    expect(validateDeliveryContract(draft, artifacts('S1', 'workspace-file'), evidenceIds)).toEqual([])
   })
 })
 
@@ -242,6 +316,7 @@ describe('industry_report delivery contract', () => {
 describe('autoDraft timeline evidence-category grouping', () => {
   it('groups timeline entries by evidence category', () => {
     const artifacts: LoadedArtifacts = {
+      sources: [],
       cards: [],
       gaps: [],
       timeline: {

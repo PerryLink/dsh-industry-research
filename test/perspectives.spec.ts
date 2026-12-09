@@ -9,8 +9,10 @@
 import { describe, expect, it } from 'vitest'
 import { renderPerspectivesNote, synthesizePerspectives } from '../src/perspectives.ts'
 import type { LoadedArtifacts, ReportDraft } from '../src/report.ts'
+import type { SourceEntry } from '../src/sources.ts'
 
 const evidenceIds = new Set(['E-chain', 'E-timeline', 'E-company-a'])
+const SOURCES: SourceEntry[] = [{ ref: 'S1', origin: '/workspace/source.md', sha256: 'ab'.repeat(32), capturedAt: '2026-08-19T00:00:00.000Z', kind: 'workspace-file' }]
 
 function draft(): ReportDraft {
   return { title: 't', sections: [{ heading: 'h', paragraphs: [{ text: 'x' }] }], claims: [] }
@@ -19,6 +21,7 @@ function draft(): ReportDraft {
 describe('synthesizePerspectives', () => {
   it('puts sourced, dated values on the bull side and gaps on the bear side', () => {
     const artifacts: LoadedArtifacts = {
+      sources: SOURCES,
       cards: [
         {
           path: '/card',
@@ -58,6 +61,7 @@ describe('synthesizePerspectives', () => {
 
   it('keeps a percentage value verbatim while carrying the unit separately', () => {
     const artifacts: LoadedArtifacts = {
+      sources: SOURCES,
       cards: [],
       gaps: [],
       chain: {
@@ -78,6 +82,7 @@ describe('synthesizePerspectives', () => {
 
   it('surfaces data-quality findings on the bear side', () => {
     const artifacts: LoadedArtifacts = {
+      sources: SOURCES,
       cards: [],
       gaps: [],
       chain: {
@@ -95,7 +100,7 @@ describe('synthesizePerspectives', () => {
   })
 
   it('reports empty sides honestly when there is nothing to cite', () => {
-    const artifacts: LoadedArtifacts = { cards: [], gaps: [] }
+    const artifacts: LoadedArtifacts = { cards: [], sources: [], gaps: [] }
     const synthesis = synthesizePerspectives(draft(), artifacts, evidenceIds)
     expect(synthesis.bull).toEqual([])
     expect(synthesis.bear).toEqual([])
@@ -105,6 +110,7 @@ describe('synthesizePerspectives', () => {
 describe('renderPerspectivesNote', () => {
   it('renders bull, bear, and synthesis sections', () => {
     const artifacts: LoadedArtifacts = {
+      sources: [],
       cards: [],
       gaps: ['缺少产业链结构图 chain.json'],
     }
