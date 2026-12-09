@@ -4,6 +4,10 @@
 
 - Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
 
+### Changed
+
+- **Systemic release hygiene.** `engines.dsh` is now the single tested range `>=0.2.2-0 <0.3.0` (three overlapping 0.2.x clauses collapsed into one) and `engines.node` follows the host: `^24.22.3 || >=26.13.1`. `compat.yml` matrix-tests DSH `0.2.2-rc.5` (npm latest) and `0.2.3-alpha.4` (npm alpha) on Node 24, and the READMEs' `engines.dsh`/Node claims now match `package.json`. Added `scripts/check-version-sync.mjs` (`check:version`) and `scripts/check-published.mjs` (`check:published`). Peer `@deepseek-ai/dsh-*` ranges are intentionally left as-is (the host only gates on `engines.dsh`).
+
 ### Fixed
 
 - **Source provenance is verified, not asserted.** `sourceRef` must now resolve to a registered `sources.json` ref or origin in chain validation, the report delivery contract, and the adversarial check; an unknown `S99` no longer ships as “来源 S99”.

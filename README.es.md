@@ -16,7 +16,7 @@ Un paquete de dominio de investigación sectorial y empresarial para DeepSeek Ha
 [Instalación](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
 [![npm](https://img.shields.io/npm/v/dsh-industry-research?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-industry-research)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-industry-research/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-industry-research/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.9.0-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
@@ -315,8 +315,8 @@ El plugin solo consume costuras públicas y no se apodera de ningún recurso com
 
 | Dimensión | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (línea alpha, verificada el 2026-12-05); línea npm publicada `dsh-v0.2.2-rc.4` (verificada el 2026-11-18). `package.json` declara `engines.dsh` `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`. 0.1.2-rc.1 (adaptado el 2026-11-18): el sobre de sesión conserva su campo ignorable solo para compatibilidad de lectura de logs existentes — Session.append sigue sin poder estamparlo, así que el comportamiento del gate de auditoría no cambia. Verificado el 2026-11-18 contra los peers publicados `0.1.7-rc.2` (cadena completa de gates; el smoke de instalación real en perfil corre en el job semanal y por PR `compat.yml`). |
-| Node | `^22.19.0 \|\| >=24.9.0`, solo ESM (`"type": "module"`). |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (línea alpha, verificada el 2026-12-05); línea npm publicada `dsh-v0.2.2-rc.4` (verificada el 2026-11-18). `package.json` declara `engines.dsh` `>=0.2.2-0 <0.3.0`. 0.1.2-rc.1 (adaptado el 2026-11-18): el sobre de sesión conserva su campo ignorable solo para compatibilidad de lectura de logs existentes — Session.append sigue sin poder estamparlo, así que el comportamiento del gate de auditoría no cambia. Verificado el 2026-11-18 contra los peers publicados `0.1.7-rc.2` (cadena completa de gates; el smoke de instalación real en perfil corre en el job semanal y por PR `compat.yml`). |
+| Node | `^24.22.3 \|\| >=26.13.1`, solo ESM (`"type": "module"`). |
 | Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5-alpha.1` y `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (rango peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; todos compuestos por el bundle oficial `dsh-base`). |
 | Plataforma | Donde corra DSH; las herramientas son TypeScript puro del lado host, sin mitad de navegador. |
 | Capacidades opcionales | Se buscan en tiempo de ejecución (nunca se inyectan): `ctx.web` (recuperación de fuentes públicas — compuesto por `dsh-base`) y `ctx.researchReport` (el motor de sellado del plugin hermano `dsh-research-report`). |
