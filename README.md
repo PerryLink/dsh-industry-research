@@ -7,13 +7,13 @@
 
 # dsh-industry-research
 
-当前版本 `0.3.29`。
+当前版本 `0.3.30`。
 
 **把一份行业研究做成可核查的证据链——每个数字带来源与日期，每个缺口如实声明。**
 
 面向 DeepSeek Harness 的行业/公司研究领域包：四个工作区工具 + 两个方法论技能，只读公开源，只做研究支持。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-alpha.1`（2026-12-12）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

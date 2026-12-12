@@ -16,6 +16,7 @@ import path from 'node:path'
 import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
 import type { Session, SessionHeaderMeta } from '@deepseek-ai/dsh-session'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -54,7 +55,8 @@ const TEMP_PREFIX = 'dsh-industry-research-test-'
  */
 function createSession(ctx: Context, id: SessionId, meta?: SessionHeaderMeta): Session {
   const header = buildSessionHeader(id, meta)
-  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'))
+  // 0.3.0: array data binds the `sessionData` service that creates it.
+  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'), ctx.sessionData)
   const session = ctx.sessions.prepare(data, { mode: 'create' })
   ctx.effect(function* () {
     const detach = ctx.sessions.enter(session)
@@ -81,6 +83,10 @@ function createSession(ctx: Context, id: SessionId, meta?: SessionHeaderMeta): S
 export async function mountBase(sessionId = 'ir-harness'): Promise<BaseHarness> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
+  // 0.3.0: `SessionProjectionRegistry` statically injects `sessionData`; the
+  // provider mounts before it (and before the first SessionData) so the
+  // registry activates and every state read has a backing service.
+  await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   const workspace = await mkdtemp(path.join(tmpdir(), TEMP_PREFIX))
   const session = createSession(ctx, SessionId(sessionId), { cwd: workspace })

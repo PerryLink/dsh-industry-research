@@ -52,7 +52,8 @@ const configRequire = createRequire(resolve(import.meta.dirname, '../package.jso
  */
 function createSession(ctx, id, meta) {
   const header = buildSessionHeader(id, meta)
-  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'))
+  // 0.3.0: array data binds the mounted `sessionData` service.
+  const data = new ArraySessionData(checkSessionLog(id, header, undefined, undefined, 'snapshot'), ctx.sessionData)
   const session = ctx.sessions.prepare(data, { mode: 'create' })
   ctx.effect(function* () {
     const detach = ctx.sessions.enter(session)

@@ -74,6 +74,9 @@ beforeAll(() => {
 }, 120_000)
 
 describe('Loader composition (built entry)', () => {
+  // 0.3.0: the composed graph cold-boots in several seconds on this drvfs
+  // workspace, above the 5 s default and near the runner's own 120 s spawn
+  // budget, so each case budgets its runner spawns explicitly.
   it('mounts the plugin: four tools, two skills, and real behaviors', () => {
     const configPath = join(temporaryRoot, 'valid.yml')
     writeFileSync(configPath, configFor(pathToFileURL(builtEntry).href))
@@ -88,7 +91,7 @@ describe('Loader composition (built entry)', () => {
     expect(summary.skills).toContain('industry-research-method')
     expect(summary.skills).toContain('company-research-method')
     expect(summary.mapGaps).toBeGreaterThan(0)
-  })
+  }, 120_000)
 
   it('rejects invalid config through the Loader for the expected reason', () => {
     const entryUrl = pathToFileURL(builtEntry).href
@@ -115,7 +118,7 @@ describe('Loader composition (built entry)', () => {
       expect(evidence.stderr, `the registry symptom replaced the real reason:\n${evidence.stderr}`)
         .not.toMatch(/industry_map tool is missing from the tools registry/u)
     }
-  })
+  }, 300_000)
 
   it('rejects a default export through the Loader with the missing-inject reason', () => {
     const wrapper = join(temporaryRoot, 'default-export.mjs')
@@ -134,7 +137,7 @@ describe('Loader composition (built entry)', () => {
     // never reached, so only the missing-inject reason may be reported.
     expect(evidence.stderr, `the registry symptom replaced the real reason:\n${evidence.stderr}`)
       .not.toMatch(/industry_map tool is missing from the tools registry/u)
-  })
+  }, 120_000)
 
   it('exports no default on the real built entry (function-plugin contract)', async () => {
     const mod = await import(pathToFileURL(builtEntry).href)
