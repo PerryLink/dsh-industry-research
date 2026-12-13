@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-light.webp" width="100%" alt="Portada de dsh-industry-research: a la izquierda, el nombre del plugin, el titular «Industry research», dos líneas de valor (cada número con fuente y fecha; cada hueco declarado, nunca rellenado), el subtítulo del pipeline y las líneas meta; a la derecha, un dosier de investigación de ejemplo didáctico — cadena de tres niveles del baijiu (upstream sorgo a 10 CNY con fuente S1 y fecha 2026-01-01; midstream y downstream marcados como pendientes, huecos explícitos), el registro de evidencia E-chain / E-timeline / E-company-&lt;slug&gt; con sha256, un contrato de entrega 4/4 (bloques completos / comprobación de fuente y asOf / placeholders 0 / claims→evidencia) y las dos vías para reports/&lt;YYYYMMDD-HHmmss&gt;/report.md + manifest.json: el motor de sellado ctx.researchReport o el fallback integrado; abajo, el libro versions.jsonl">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-industry-research: la llamada industry_map expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y la salida real">
+
+<sub>Tarjeta real del resultado de la herramienta: `industry_map` construye un mapa de cadena de 4 nodos / 3 aristas con los fixtures 白酒 del propio repositorio, declara las brechas 高粱亩产 y 经销渠道占比 y marca un cuello de botella de tipo embudo; en el mismo turno también se hicieron llamadas reales a `company_scan` (tarjeta de 样例酒业, 6 líneas con cifras candidatas) e `industry_report` (builtin-fallback, todos los claims unverified). Solo investigación, no es asesoramiento de inversión.</sub>
 
 # dsh-industry-research
+
+Versión actual `0.3.34`.
 
 **Convierte una investigación sectorial en una cadena de evidencia verificable: cada cifra lleva fuente y fecha, cada hueco se declara.**
 
@@ -44,6 +45,8 @@ dsh plugin --profile <name> add dsh-industry-research
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="Estructura de dsh-industry-research: tres productores convergen — industry_map (chain.json + sources.json, chain.svg opcional), industry_track (timeline.jsonl) y company_scan (card.json + card.md) — en un registro de evidencia (E-chain / E-timeline / E-company-&lt;slug&gt;, cada uno con sha256); la compuerta de contrato de industry_report comprueba bloques y párrafos, requisitos de fuente y asOf, residuos de placeholder y claims→evidenceIds, además de una revisión adversarial determinista y, opcionalmente, revisión roja y notas bull/bear vía ctx.jobs; dos salidas: ctx.researchReport sellado (sealHash + veredictos por claim) o builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); la cinta versions.jsonl registra cada escritura de map/scan/report y verifica el hash al leer, fallando en voz alta si no coincide; las líneas discontinuas marcan capacidades opcionales como ctx.web y ctx.jobs">
 </picture>
+
+El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-industry-research-tool-card-2026-12-13.png`: la salida real de la herramienta se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; este repositorio no incluye `samples/quickstart`, así que la entrada es la entrada legal mínima construida a partir del esquema de la herramienta y el README, marcada `input_constructed: true` en el spec; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
 
 ![dsh-industry-research: mockup ilustrativo (salida real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 

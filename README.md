@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-zh-light.webp" width="100%" alt="dsh-industry-research 封面：左列是插件名、标题「行业研究可核查」、两行价值句（四个工具一条可回放的证据链；每个数字带来源与日期，缺口如实声明）、流程副标与 meta；右侧是一份教学样例研究档案——白酒产业链三层（上游高粱种植 价格 10 元 · S1 · 2026-01-01；中游酿造与下游渠道为待补缺口）、证据登记 E-chain / E-timeline / E-company-&lt;slug&gt; 各带 sha256、交付契约 4/4（区块齐全 / 来源/日期校验 / 占位符 0 / claims→证据）、以及 reports/&lt;YYYYMMDD-HHmmss&gt;/report.md + manifest.json 的封存与降级两条交付路径；底部是 versions.jsonl 版本账本">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-tool-card-2026-12-13.png" width="100%" alt="dsh-industry-research 真实工具结果卡片：DeepSeek Harness Web UI 中 industry_map 工具调用展开后的输入参数与真实输出">
+
+<sub>真实工具结果卡片：`industry_map` 用仓库自带的白酒 fixtures 建出 4 节点 / 3 边的产业链图，如实声明「高粱亩产」「经销渠道占比」两处缺口并标出 1 个漏斗型瓶颈；同一轮还真实调用了 `company_scan`（样例酒业速览卡，6 条数字候选行）与 `industry_report`（builtin-fallback 报告，claims 全部标 unverified）。仅供研究，不构成投资建议。</sub>
 
 # dsh-industry-research
 
-当前版本 `0.3.33`。
+当前版本 `0.3.34`。
 
 **把一份行业研究做成可核查的证据链——每个数字带来源与日期，每个缺口如实声明。**
 
@@ -39,6 +38,8 @@ dsh plugin --profile <name> add dsh-industry-research
 <sub>社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-industry-research>（Gitee 为镜像）。</sub>
 
 ## 它是什么
+
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-research-tool-card-2026-12-13.png`：工具的真实输出经 `make-session.mjs` 构造成宿主编校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；本仓无 `samples/quickstart`，输入是按工具 schema/README 构造的最小合法输入，spec 中标注 `input_constructed: true`；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
 
 ![dsh-industry-research 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 

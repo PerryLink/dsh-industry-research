@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-light.webp" width="100%" alt="dsh-industry-research hero: left, the plugin name, the headline 'Industry research', two value lines (every number sourced and dated; every gap declared, never filled), the pipeline subtitle and meta lines; right, a teaching-fixture research dossier — a three-tier baijiu chain (upstream sorghum at 10 CNY with source S1 as of 2026-01-01; midstream brewing and downstream channels marked pending as explicit gaps), the evidence register E-chain / E-timeline / E-company-&lt;slug&gt; with sha256, a 4/4 delivery contract (blocks complete / source-asOf checks / placeholders 0 / claims→evidence), and the two delivery paths for reports/&lt;YYYYMMDD-HHmmss&gt;/report.md + manifest.json: the ctx.researchReport sealing engine or the builtin fallback; the versions.jsonl ledger sits at the bottom">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-tool-card-2026-12-13.png" width="100%" alt="dsh-industry-research real tool-result card: the industry_map call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output">
+
+<sub>Real tool-result card: `industry_map` builds a 4-node / 3-edge chain map from the repository's own 白酒 fixtures, declares the 高粱亩产 and 经销渠道占比 gaps and flags one funnel-type bottleneck; the same turn also made real `company_scan` (样例酒业 card, 6 figure-candidate lines) and `industry_report` (builtin-fallback, all claims unverified) calls. Research only, not investment advice.</sub>
 
 # dsh-industry-research
 
-Current version `0.3.33`.
+Current version `0.3.34`.
 
 **Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared.**
 
@@ -122,6 +121,8 @@ Reads the workspace data files (`.md/.txt/.csv/.tsv/.json`; v1 does not parse PD
 Assembles evidence (`E-chain`, `E-timeline`, `E-company-<slug>`), verifies the read artifacts against `versions.jsonl` (hash mismatch fails loud), and either validates your `draft` (sections + claims; every claim's `evidenceIds` must reference registered evidence) or builds the mechanical auto-draft (sourced metrics and recent timeline entries become claims, grouped by `evidenceCategory`). A deterministic delivery contract runs before production and fails loud on any missing block, placeholder, or unsourced/undated assertion. A deterministic adversarial machine-check always runs, and a red-team review job (`red-review-note.md`) is spawned when `ctx.jobs` is mounted (else `review: skipped(jobs unavailable)`). A deterministic bull/bear synthesis embeds a multi-perspective section in the report and forks a debate job (`perspectives-note.md`) when `ctx.jobs` is mounted. Engine path: sealed directory + `sealHash` + per-claim verdicts. Fallback path: versioned Markdown + manifest, claims honestly marked `unverified`. Emits `industry-research/report`.
 
 ### Examples
+
+The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-industry-research-tool-card-2026-12-13.png`: the tool's genuine output was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.1 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-13; this repository ships no `samples/quickstart`, so the input is the smallest legal input constructed from the tool schema and README and the spec flags it `input_constructed: true`; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
 
 ![dsh-industry-research: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 

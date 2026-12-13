@@ -12,5 +12,36 @@
     "alt": "Animated dsh-industry-research terminal session",
     "caption": "Illustrative mockup: The same run, assembled line by line.",
     "illustrative": true
+  },
+  {
+    "path": "docs/assets/dsh-industry-research-tool-card-2026-12-13.png",
+    "kind": "tool-result-card",
+    "alt": "dsh-industry-research real tool-result card: the industry_map call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
+    "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the industry_map tool result from a fixture session built with the plugin's real offline output on its own committed 白酒 fixtures — a 4-node / 3-edge chain map with the declared 高粱亩产 and 经销渠道占比 gaps and one funnel-type bottleneck; the same turn made real company_scan and industry_report (builtin-fallback) calls. Not a mockup.",
+    "real": true,
+    "input_constructed": true,
+    "dsh_version": "dsh-v0.3.0-rc.1",
+    "captured_at": "2026-12-13T14:18:09.543Z",
+    "viewport": "1440x900",
+    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-x/toolview-industry-research-20261213/session.v4.jsonl",
+    "session_id": "toolview-industry-research-20261213",
+    "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-x/scripts/capture-real-x.mjs <token-url-file> toolview-industry-research-20261213 industry_map docs/assets/dsh-industry-research-tool-card-2026-12-13.png facts.json",
+    "selectors": {
+      "tool_card": "[data-tool=\"industry_map\"]",
+      "card_state_ok": "[data-tool=\"industry_map\"][data-state=\"ok\"]",
+      "expand_turn_process": "button[data-turn-process]",
+      "expand_tool_group": "button[data-process-activity]",
+      "expand_card": "[data-tool=\"industry_map\"] [data-disclosure-row]"
+    },
+    "assertions": [
+      "the fixture session declares 3 real tool calls (industry_map → company_scan → industry_report) mounted offline like the repo's keyless e2e suite; the capture expands the [data-tool=\"industry_map\"] card",
+      "card data-state == \"ok\"; the turn activity group \"tools\" (\"已调用工具\") is expanded",
+      "card innerText contains \"industry_map\" and the committed 白酒 fixture paths passed as input",
+      "output is the tool's real render() text: \"行业「白酒」产业链图：已校验并写入\" + \"节点 4 / 边 3；缺口 3 项。\" + the real gap list (\"高粱亩产\", \"经销渠道占比\") + \"瓶颈节点 1 个：白酒酿造（酱香/浓香/清香）（漏斗型）\" + \"web 辅助未执行：config.offline 为 true\"",
+      "the same fixture session contains the real company_scan (\"公司速览卡「样例酒业」\", \"数字候选行 6 行\") and industry_report (\"builtin-fallback\", \"claims 1 条均标记 unverified\") outputs",
+      "zero page errors; viewport 1440x900; PNG ≤ 400 KB"
+    ],
+    "image_sha256": "ef1347b8cb7c5fd982b2342b6d69cbc46892c90ec7c06cb65e636bcd8a7b7dc4",
+    "image_bytes": 134123
   }
 ]

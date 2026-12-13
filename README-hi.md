@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-hero-en-light.webp" width="100%" alt="dsh-industry-research हीरो: बाईं ओर प्लगइन नाम, शीर्षक «Industry research», दो मूल्य पंक्तियाँ (हर संख्या स्रोत और तिथि के साथ; हर अंतराल स्पष्ट घोषित), पाइपलाइन उपशीर्षक और meta पंक्तियाँ; दाईं ओर एक शिक्षण-नमूना शोध डोज़ियर — तीन स्तरीय बैजियू श्रृंखला (अपस्ट्रीम सोरघम 10 CNY, स्रोत S1, तिथि 2026-01-01; मिडस्ट्रीम और डाउनस्ट्रीम में स्पष्ट «लंबित» अंतराल), E-chain / E-timeline / E-company-&lt;slug&gt; साक्ष्य रजिस्टर sha256 के साथ, 4/4 डिलीवरी अनुबंध (ब्लॉक पूर्ण / स्रोत और asOf जाँच / placeholders 0 / claims→साक्ष्य), और reports/&lt;YYYYMMDD-HHmmss&gt;/report.md + manifest.json के दो मार्ग — ctx.researchReport सीलिंग इंजन या builtin-fallback; नीचे versions.jsonl लेजर">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-tool-card-2026-12-13.png" width="100%" alt="dsh-industry-research का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में industry_map कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और टूल का वास्तविक आउटपुट">
+
+<sub>वास्तविक टूल-परिणाम कार्ड: `industry_map` रिपॉज़िटरी के अपने 白酒 fixtures से 4-नोड / 3-एज चेन मैप बनाता है, 高粱亩产 और 经销渠道占比 अंतराल घोषित करता है और एक फ़नल-प्रकार की अवरोधक पहचानता है; उसी टर्न में वास्तविक `company_scan` (样例酒业 कार्ड, 6 दावा-पंक्तियाँ) और `industry_report` (builtin-fallback, सभी claims unverified) कॉल भी हुए। केवल शोध, निवेश सलाह नहीं।</sub>
 
 # dsh-industry-research
+
+वर्तमान संस्करण `0.3.34`।
 
 **उद्योग शोध को एक जाँचने योग्य साक्ष्य-श्रृंखला बनाएँ — हर संख्या के साथ स्रोत और तिथि, हर अंतराल की स्पष्ट घोषणा।**
 
@@ -44,6 +45,8 @@ dsh plugin --profile <name> add dsh-industry-research
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research संरचना: तीन उत्पादक एक साथ आते हैं — industry_map (chain.json + sources.json, वैकल्पिक chain.svg), industry_track (timeline.jsonl) और company_scan (card.json + card.md) — एक साक्ष्य रजिस्टर में (E-chain / E-timeline / E-company-&lt;slug&gt;, हर एक sha256 के साथ); industry_report का अनुबंध-द्वार ब्लॉक और पैराग्राफ, स्रोत और asOf आवश्यकताएँ, placeholder अवशेष और claims→evidenceIds जाँचता है, साथ में निर्धारक adversarial जाँच और वैकल्पिक ctx.jobs लाल-टीम समीक्षा व bull/bear नोट्स; दो निकास: ctx.researchReport सीलबंद (sealHash + प्रति-claim निर्णय) या builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); versions.jsonl लेजर हर map/scan/report लेखन दर्ज करता है और पढ़ते समय hash जाँचता है, मेल न खाने पर ज़ोर से विफल होता है; बिंदुदार रेखाएँ ctx.web और ctx.jobs जैसी वैकल्पिक रनटाइम क्षमताएँ दर्शाती हैं">
 </picture>
+
+README का hero अब **वास्तविक टूल-परिणाम स्क्रीनशॉट** है, `docs/assets/dsh-industry-research-tool-card-2026-12-13.png`: टूल का वास्तविक आउटपुट `make-session.mjs` से होस्ट द्वारा सत्यापित v4 सत्र fixture बनाया गया, अलग `DSH_HOME` में DSH v0.3.0-rc.1 Web UI ने उसे रेंडर किया और Playwright से स्क्रीनशॉट लिया गया (2026-12-13; इस रिपॉज़िटरी में `samples/quickstart` नहीं है, इसलिए इनपुट टूल स्कीमा और README से बनाया गया न्यूनतम वैध इनपुट है और spec में `input_constructed: true` के रूप में चिह्नित है; कैप्चर पाइपलाइन: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md))। पुराने प्रोग्रामेटिक hero, फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं।
 
 ![dsh-industry-research का इलस्ट्रेटिव टर्मिनल-आउटपुट रेंडर](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 
