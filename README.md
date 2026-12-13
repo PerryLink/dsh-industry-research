@@ -7,7 +7,7 @@
 
 # dsh-industry-research
 
-当前版本 `0.3.32`。
+当前版本 `0.3.33`。
 
 **把一份行业研究做成可核查的证据链——每个数字带来源与日期，每个缺口如实声明。**
 
@@ -40,9 +40,9 @@ dsh plugin --profile <name> add dsh-industry-research
 
 ## 它是什么
 
-![dsh-industry-research 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
+![dsh-industry-research 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
 
 `dsh-industry-research` 把行业研究拆成一条可回放的流水线：先建产业链结构图，再跟踪公开源政策与要闻，然后扫描公司出速览卡，最后组装成可核查报告。每个带值的指标必须带 `sourceRef`，每个缺口是显式槽位而不是编造的数字；报告要么交给封存引擎，要么走内置降级路径并如实标注。它只做研究支持：不接交易、不预测价格、不使用付费或需登录的数据源。
 

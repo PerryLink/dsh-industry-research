@@ -45,9 +45,9 @@ dsh plugin --profile <name> add dsh-industry-research
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="Estructura de dsh-industry-research: tres productores convergen — industry_map (chain.json + sources.json, chain.svg opcional), industry_track (timeline.jsonl) y company_scan (card.json + card.md) — en un registro de evidencia (E-chain / E-timeline / E-company-&lt;slug&gt;, cada uno con sha256); la compuerta de contrato de industry_report comprueba bloques y párrafos, requisitos de fuente y asOf, residuos de placeholder y claims→evidenceIds, además de una revisión adversarial determinista y, opcionalmente, revisión roja y notas bull/bear vía ctx.jobs; dos salidas: ctx.researchReport sellado (sealHash + veredictos por claim) o builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); la cinta versions.jsonl registra cada escritura de map/scan/report y verifica el hash al leer, fallando en voz alta si no coincide; las líneas discontinuas marcan capacidades opcionales como ctx.web y ctx.jobs">
 </picture>
 
-![dsh-industry-research: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
+![dsh-industry-research: mockup ilustrativo (salida real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 
-*Repetición animada de una ejecución real registrada en este repositorio.*
+*Mockup ilustrativo: fotogramas animados renderizados a partir de la salida real del comando en este repositorio (no es una captura de pantalla).*
 
 ## Instalación en tres pasos
 

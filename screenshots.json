@@ -3,12 +3,14 @@
     "path": "docs/assets/dsh-industry-research-hero.png",
     "kind": "hero",
     "alt": "dsh-industry-research terminal output",
-    "caption": "Real dsh-industry-research test run; 141 tests passed."
+    "caption": "Illustrative mockup: rendered from dsh-industry-research test run; 141 tests passed.",
+    "illustrative": true
   },
   {
     "path": "docs/assets/dsh-industry-research-demo.gif",
     "kind": "demo",
     "alt": "Animated dsh-industry-research terminal session",
-    "caption": "The same run, assembled line by line."
+    "caption": "Illustrative mockup: The same run, assembled line by line.",
+    "illustrative": true
   }
 ]

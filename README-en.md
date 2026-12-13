@@ -7,7 +7,7 @@
 
 # dsh-industry-research
 
-Current version `0.3.32`.
+Current version `0.3.33`.
 
 **Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared.**
 
@@ -123,9 +123,9 @@ Assembles evidence (`E-chain`, `E-timeline`, `E-company-<slug>`), verifies the r
 
 ### Examples
 
-![dsh-industry-research: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
+![dsh-industry-research: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin's real entry points; install once, then call one.
 
