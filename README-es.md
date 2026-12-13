@@ -59,7 +59,7 @@ El hero del README es ahora una **captura real de la tarjeta de resultado de la 
    ```sh
    # vía git (fija el commit; el primer add escribe una entrada allowBuilds en el pnpm-workspace.yaml del perfil)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # vía npm (publicado 0.3.25)
+   # vía npm (retraso de publicación en npm: latest del registry=0.3.29 (a 2026-12-14); la versión local 0.3.34 está publicada como GitHub Release, pendiente de la recuperación del canal npm)
    dsh plugin --profile demo add dsh-industry-research
    ```
 

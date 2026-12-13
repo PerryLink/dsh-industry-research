@@ -59,7 +59,7 @@ README का hero अब **वास्तविक टूल-परिणा�
    ```sh
    # git चैनल (commit पिन करता है; पहला add प्रोफ़ाइल के pnpm-workspace.yaml में allowBuilds प्रविष्टि लिखता है)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # npm चैनल (0.3.25 प्रकाशित)
+   # npm चैनल (npm प्रकाशन विलंब: registry latest=0.3.29 (2026-12-14 तक); स्थानीय संस्करण 0.3.34 GitHub Release के रूप में प्रकाशित है, npm चैनल बहाल होने पर आगे बढ़ाया जाएगा)
    dsh plugin --profile demo add dsh-industry-research
    ```
 

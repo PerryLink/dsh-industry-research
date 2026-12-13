@@ -59,7 +59,7 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
    ```sh
    # git 通道（钉 commit；首次 add 会在 profile 的 pnpm-workspace.yaml 写入 allowBuilds 条目）
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # npm 通道（已发布 0.3.25）
+   # npm 通道（npm 发布滞后：registry latest=0.3.29，截至 2026-12-14；本地版本 0.3.34 已发布 GitHub Release，待 npm 通道恢复后跟进）
    dsh plugin --profile demo add dsh-industry-research
    ```
 

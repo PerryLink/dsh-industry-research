@@ -53,7 +53,7 @@ dsh plugin --profile <name> add dsh-industry-research
    ```sh
    # git channel (pins the commit; the first add writes an allowBuilds entry into the profile's pnpm-workspace.yaml)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # npm channel (published 0.3.25)
+   # npm channel (npm release lag: registry latest=0.3.29 (as of 2026-12-14); local version 0.3.34 is published as a GitHub Release, npm channel follow-up pending)
    dsh plugin --profile demo add dsh-industry-research
    ```
 

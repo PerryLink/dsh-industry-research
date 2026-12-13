@@ -59,7 +59,7 @@ O hero do README é agora uma **captura real do cartão de resultado da ferramen
    ```sh
    # canal git (fixa o commit; o primeiro add grava uma entrada allowBuilds no pnpm-workspace.yaml do perfil)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # canal npm (publicado 0.3.25)
+   # canal npm (atraso de publicação no npm: latest do registry=0.3.29 (em 2026-12-14); a versão local 0.3.34 está publicada como GitHub Release, pendente da recuperação do canal npm)
    dsh plugin --profile demo add dsh-industry-research
    ```
 
