@@ -5,7 +5,7 @@
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { Service } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it } from 'vitest'
 import { callTool, mountBase, mountPlugin, unmountBase, type BaseHarness } from './harness.ts'
@@ -52,7 +52,7 @@ describe('optional Office input', () => {
     const value = result.value as unknown as CompanyScanValue
     expect(value.card.sources).toHaveLength(1)
     const source = value.card.sources[0]!
-    expect(source.path).toContain('/converted/')
+    expect(dirname(source.path)).toBe(join(base.workspace, 'industry-research', 'converted'))
     expect(source.path.endsWith('.txt')).toBe(true)
     expect(source.derivedFrom).toBe(join(base.workspace, 'docs', 'report.docx'))
     expect(source.conversion).toBe('docx->txt')
