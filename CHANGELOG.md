@@ -7,6 +7,7 @@
 - `industry_source`: explicit URL/workspace-file registration with stable `S<n>` refs; fetched pages become bounded content-addressed snapshots (`fetched-page`), workspace files become `workspace-file`.
 - Bounded page snapshots under `<industryRoot>/<industry>/snapshots/`, SHA-256 verified on report load; `timeline.jsonl` and `sources.json` now enter the `versions.jsonl` ledger.
 - `industry_track` accepts explicit `urls` and RSS/Atom `feeds`, normalizes relative provider dates, records final URLs/truncation, surfaces truncated searches, and versions same-URL content changes.
+- `industry_track({ background: true })` starts a `ctx.jobs` job running the same foreground path and returns a job id; it requires a jobs controller and fails loud without one. The foreground path remains the default.
 - Report auto-draft now turns company-card metrics into claims; company cards accept optional `industries` labels for report filtering.
 - Web client half (`dsh.client`): custom `tool.call.toolview` cards for the five tools driven by durable `presentationMeta`.
 - Optional read-only `ctx.industryResearch` service (`listIndustries`, `readArtifacts`), optional `/industry-research` command, and an opt-in research preset patch (`presets/industry-research.patch.yml`).

@@ -1,6 +1,6 @@
 # Scheduled refresh with URL/RSS tracking
 
-The plugin does not own a timer or a scheduler. It exposes `industry_track` (including explicit `urls` and RSS/Atom `feeds`) and lets the host's scheduling capability own recurrence, ownership, and delivery. This keeps the plugin's tools foreground-only and avoids hidden background work.
+The plugin does not own a timer or a scheduler. It exposes `industry_track` (including explicit `urls` and RSS/Atom `feeds`) and lets the host's scheduling capability own recurrence, ownership, and delivery. The default is still foreground; optional `industry_track({ background: true })` requires a jobs controller and returns a job id for the host scheduler to poll.
 
 ## What to schedule
 
@@ -30,7 +30,7 @@ For a profile that mounts the optional research preset, apply `presets/industry-
 ## Limits and compliance
 
 - The plugin does not create, modify, or delete schedules; only the user or a host command does that.
-- `industry_track` remains a foreground tool bounded by `track.maxFetchesPerCall`, `track.maxResultsPerTopic`, and `fetchTimeoutMs`.
+- The default `industry_track` path is foreground and bounded by `track.maxFetchesPerCall`, `track.maxResultsPerTopic`, and `fetchTimeoutMs`; the optional `background: true` mode uses the same budgets inside a job and requires a controller.
 - Scheduling does not bypass source allow/block lists, `offline`, or untrusted-content rules.
 - This is research support, not investment advice; do not use it for real-time alerts or trading.
 - Paid or login-walled sources must be exported by the user and passed as workspace data.

@@ -112,6 +112,17 @@ describe('presentation projections', () => {
     expect(JSON.parse(JSON.stringify(meta))).toEqual(meta)
   })
 
+  it('projects a background track job without pretending work finished', () => {
+    const meta = trackPresentationMeta({
+      ...track,
+      added: [],
+      total: 0,
+      background: { jobId: 'job-7', note: '使用 job_output 读取结果' },
+    })
+    expect(meta.background).toEqual({ jobId: 'job-7', note: '使用 job_output 读取结果' })
+    expect(meta.addedCount).toBe(0)
+  })
+
   it('company meta carries metrics, industries, and counts', () => {
     const meta = companyPresentationMeta(company)
     expect(meta.kind).toBe('company-scan')

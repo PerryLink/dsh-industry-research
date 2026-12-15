@@ -65,6 +65,8 @@ export interface TrackPresentationMeta {
   tooOld: number
   truncated: boolean
   added: PresentationTimelineEntry[]
+  /** Present when the call returned before the background job completed. */
+  background?: { jobId: string; note: string }
 }
 
 /** One company's compact card projection. */
@@ -156,6 +158,7 @@ export function trackPresentationMeta(value: IndustryTrackValue): TrackPresentat
     blocked: value.blocked,
     tooOld: value.tooOld,
     truncated: value.truncated,
+    ...(value.background === undefined ? {} : { background: value.background }),
     added: value.added.slice(0, 20).map(entry => ({
       date: entry.date,
       title: entry.title,

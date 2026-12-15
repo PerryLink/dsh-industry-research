@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mountBase, mountPlugin, mountWeb, callTool, stubFetch, stubSearch, unmountBase, type BaseHarness } from './harness.ts'
+import { mountBase, mountJobs, mountPlugin, mountWeb, callTool, stubFetch, stubSearch, unmountBase, type BaseHarness } from './harness.ts'
 import type { IndustryTrackValue } from '../src/tools/track.ts'
 import type { TrackEventPayload } from '../src/events.ts'
 
@@ -253,6 +253,30 @@ describe('industry_track over the real web seam', () => {
     const value = result.value as unknown as IndustryTrackValue
     expect(value.added).toHaveLength(2)
     expect(value.added.every(entry => entry.evidenceCategory === 'forum-buzz')).toBe(true)
+  })
+
+  it('starts a background job when background: true and returns its reference', async () => {
+    const base = await setup()
+    const { started } = await mountJobs(base)
+    await mountWeb(base, stubSearch([]), stubFetch({ 'https://background.test/a': '后台页面正文' }))
+    const result = await callTool(base, 'industry_track', {
+      industry: '示例',
+      background: true,
+      topics: [],
+      urls: ['https://background.test/a'],
+    })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryTrackValue
+    expect(value.background).toEqual({ jobId: 'subagent-1', note: '使用 job_output 读取结果' })
+    expect(value.added).toHaveLength(0)
+    expect(started).toHaveLength(1)
+    expect(started[0]?.kind).toBe('industry-research')
+    expect(started[0]?.label).toContain('industry_track')
+    const outcome = await started[0]!.hooks.done
+    expect(outcome.status).toBe('completed')
+    expect(outcome.output).toContain('新增 1 条')
+    const timeline = await readFile(join(base.workspace, 'industry-research', '示例', 'timeline.jsonl'), 'utf8')
+    expect(timeline).toContain('https://background.test/a')
   })
 
   it('quick depth deterministically reduces the per-topic source count', async () => {

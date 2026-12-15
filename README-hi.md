@@ -115,9 +115,9 @@ README का hero अब **वास्तविक टूल-परिणा�
 
 `chain` के साथ: सत्यापन (लटकते किनारे, स्रोत-रहित मान, अवैध tier, डुप्लिकेट id, status/statusAsOf, अज्ञात `taxonomyCode` — पूरी समस्या-सूची के साथ ज़ोर से विफलता) और `chain.json` लिखना, फिर स्पष्ट अंतराल स्लॉट और अवरोध नोड सूचीबद्ध करना। `chain` के बिना: वर्तमान नक्शा, पंजीकृत स्रोत और वैकल्पिक `ctx.web` श्रृंखला-संरचना सारांश लौटाता है ताकि मॉडल पुनरावृत्ति कर सके। `renderSvg: true` पर नियतात्मक `chain.svg` भी लिखता है। `depth` (quick/standard/comprehensive) web सहायता का पैमाना तय करता है। पिछले `research-state.json` की तुलना में `delta` सारांश लौटाता है। `industry-research/map` उत्सर्जित करता है।
 
-#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory?, background? })`
 
-`ctx.web` से हर विषय खोजता है, श्वेत/काली सूची और `since` से फ़िल्टर करता है, कॉल बजट के भीतर पेज स्नैपशॉट (SHA-256) लेता है और `timeline.jsonl` में मिलाता है (सामान्यीकृत URL से डीडुप, सीमा सहित)। `depth` स्रोत/फ़ेच बजट का पैमाना तय करता है; `evidenceCategory` हर जोड़ी गई प्रविष्टि को लेबल करता है और छह-श्रेणी enum के विरुद्ध सत्यापित होता है। जिन स्रोतों का स्नैपशॉट विफल रहा वे केवल-उद्धरण प्रविष्टि के रूप में `note` में कारण के साथ रहते हैं। पिछले `research-state.json` की तुलना में `delta` सारांश लौटाता है। `ctx.web` अनमाउंटेड या `offline: true` हो तो अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है। `industry-research/track` उत्सर्जित करता है।
+`ctx.web` से हर विषय खोजता है, श्वेत/काली सूची और `since` से फ़िल्टर करता है, कॉल बजट के भीतर पेज स्नैपशॉट (SHA-256) लेता है और `timeline.jsonl` में मिलाता है (सामान्यीकृत URL से डीडुप, सीमा सहित)। `depth` स्रोत/फ़ेच बजट का पैमाना तय करता है; `evidenceCategory` हर जोड़ी गई प्रविष्टि को लेबल करता है और छह-श्रेणी enum के विरुद्ध सत्यापित होता है। जिन स्रोतों का स्नैपशॉट विफल रहा वे केवल-उद्धरण प्रविष्टि के रूप में `note` में कारण के साथ रहते हैं। पिछले `research-state.json` की तुलना में `delta` सारांश लौटाता है। `ctx.web` अनमाउंटेड या `offline: true` हो तो अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है। `background: true` (यह `ctx.jobs` और controller माँगता है) job id लौटाता है; वही मार्ग job में चलता है और `job_output` से पढ़ा जाता है। `industry-research/track` उत्सर्जित करता है।
 
 #### `industry_source({ industry, url? | file?, title? })`
 
@@ -264,7 +264,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 <details>
 <summary>`ctx.web` या `ctx.researchReport` न हो तो क्या होगा? चुपचाप विफल?</summary>
 
-कभी चुपचाप नहीं। `ctx.web` के बिना `industry_track` अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है; `ctx.researchReport` के बिना `industry_report` अंतर्निहित फ़ॉलबैक लेता है और संस्करणित `report.md` + `manifest.json` लिखता है, ईमानदारी से `engine: 'builtin-fallback'` अंकित और claims `unverified` चिह्नित। `ctx.jobs` वैकल्पिक है: रजिस्ट्री या controller के अभाव में `parallel: true` क्रमिक हो जाता है और नियतात्मक समीक्षा/परिप्रेक्षा नोट्स कारण सहित `skipped` रहते हैं।
+कभी चुपचाप नहीं। `ctx.web` के बिना `industry_track` अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है; `ctx.researchReport` के बिना `industry_report` अंतर्निहित फ़ॉलबैक लेता है और संस्करणित `report.md` + `manifest.json` लिखता है, ईमानदारी से `engine: 'builtin-fallback'` अंकित और claims `unverified` चिह्नित। `ctx.jobs` बैच/रिपोर्ट मार्गों के लिए वैकल्पिक है: रजिस्ट्री या controller के अभाव में `parallel: true` क्रमिक हो जाता है और नियतात्मक नोट्स कारण सहित `skipped` रहते हैं। `industry_track` का `background: true` बिना controller ज़ोर से विफल होता है; डिफ़ॉल्ट फ़ोरग्राउंड मार्ग इस्तेमाल करें।
 
 </details>
 
@@ -278,7 +278,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 <details>
 <summary>प्रदर्शन लागत कितनी है?</summary>
 
-सब कुछ स्थानीय नियतात्मक कार्य है: Markdown/JSON पढ़ना-लिखना, SHA-256 गणना और संरचना सत्यापन — कोई मॉडल कॉल नहीं। नेटवर्क केवल `industry_track` (और `industry_map` / `company_scan` की web सहायता) में होता है और `track.maxFetchesPerCall`, `track.maxResultsPerTopic` तथा `fetchTimeoutMs` से फ़ोरग्राउंड बजट तक सीमित है; `offline: true` नेटवर्क पूरी तरह बंद कर देता है।
+सब कुछ स्थानीय नियतात्मक कार्य है: Markdown/JSON पढ़ना-लिखना, SHA-256 गणना और संरचना सत्यापन — कोई मॉडल कॉल नहीं। नेटवर्क केवल `industry_track` (और `industry_map` / `company_scan` की web सहायता) में होता है और `track.maxFetchesPerCall`, `track.maxResultsPerTopic` तथा `fetchTimeoutMs` से सीमित है। डिफ़ॉल्ट फ़ोरग्राउंड है; `background: true` controller मौजूद होने पर वही बजट job में चलाता है। `offline: true` नेटवर्क पूरी तरह बंद कर देता है।
 
 </details>
 
@@ -304,7 +304,6 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 - **PDF पार्स नहीं होता** — Word/Excel के लिए `ctx.officeKit` चाहिए; PDF पहले टेक्स्ट/CSV में बदलें।
 - **टूल विवरण और रिपोर्ट का स्थिर टेक्स्ट चीनी में** — दोनों स्किल संस्करण और Web कार्ड स्थानीयकृत हैं, पर ये स्ट्रिंग अभी चीनी में हैं।
 - **इंजन provenance** — `dsh-research-report` इनलाइन वर्कस्पेस साक्ष्य को `originUnverified` चिह्नित करता है (बाइट्स अपरिवर्तनीय, पर origin कॉलर का दावा है); रिपोर्ट परिणाम यह नोट रखता है।
-- **`industry_track` फ़ोरग्राउंड में** — `track.maxFetchesPerCall` और `fetchTimeoutMs` से सीमित; बैकग्राउंड मोड भविष्य का कार्य है।
 - **स्वतः-ड्राफ़्ट यांत्रिक है** — यह स्रोत-सहित चेन/कार्ड मानों और हाल की टाइमलाइन प्रविष्टियों को claims बनाता है; कथा-गुणवत्ता मॉडल द्वारा लिखे `draft` से आती है।
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी

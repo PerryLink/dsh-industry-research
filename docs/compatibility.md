@@ -32,5 +32,4 @@ This file keeps no separate version matrix of its own.
 
 - The Compat matrix smoke-tests the declared floor and the latest tested host line; it does not test every release admitted by the ranges.
 - Tool descriptions and fixed report boilerplate remain Chinese in this version; the two methodology skills and Web cards ship in Chinese and English.
-- `industry_track` remains a foreground tool; background job mode is not implemented.
 - PDF is not text-parsed; Word/Excel require the optional `ctx.officeKit`.

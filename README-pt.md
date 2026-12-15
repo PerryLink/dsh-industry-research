@@ -115,9 +115,9 @@ Os dois skills de metodologia carregam sob demanda pela ferramenta padrão `skil
 
 Chamada com `chain`: valida (arestas soltas, valores sem fonte, tiers ilegais, ids duplicados, status/statusAsOf, `taxonomyCode` desconhecido — falha em voz alta com a lista completa de problemas) e persiste `chain.json`, depois lista os espaços de lacuna explícitos e os nós gargalo. Sem `chain`: devolve o mapa atual, as fontes registradas e um resumo opcional da estrutura da cadeia via `ctx.web` para o modelo iterar. Com `renderSvg: true` grava também um `chain.svg` determinístico. `depth` (quick/standard/comprehensive) escala a ajuda web. Devolve um resumo `delta` em relação ao `research-state.json` anterior. Emite `industry-research/map`.
 
-#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory?, background? })`
 
-Busca cada tema por `ctx.web`, filtra pelas listas branca/negra e por `since`, captura snapshots de página (SHA-256) dentro do orçamento da chamada e os funde em `timeline.jsonl` (deduplicação por URL normalizada, com teto). `depth` escala o orçamento de fontes/capturas; `evidenceCategory` rotula cada entrada acrescentada e é validado contra o enum de seis categorias. Fontes cuja captura falhou ficam como entradas apenas de citação com o motivo em `note`. Devolve um resumo `delta` em relação ao `research-state.json` anterior. Falha em voz alta nomeando a capacidade ausente quando `ctx.web` não está montado ou `offline: true`. Emite `industry-research/track`.
+Busca cada tema por `ctx.web`, filtra pelas listas branca/negra e por `since`, captura snapshots de página (SHA-256) dentro do orçamento da chamada e os funde em `timeline.jsonl` (deduplicação por URL normalizada, com teto). `depth` escala o orçamento de fontes/capturas; `evidenceCategory` rotula cada entrada acrescentada e é validado contra o enum de seis categorias. Fontes cuja captura falhou ficam como entradas apenas de citação com o motivo em `note`. Devolve um resumo `delta` em relação ao `research-state.json` anterior. Falha em voz alta nomeando a capacidade ausente quando `ctx.web` não está montado ou `offline: true`. Com `background: true` (requer `ctx.jobs` e um controller) devolve um job id; o mesmo caminho roda no job e é lido com `job_output`. Emite `industry-research/track`.
 
 #### `industry_source({ industry, url? | file?, title? })`
 
@@ -264,7 +264,7 @@ Todos os artefatos ficam sob `<industryRoot>/` no workspace da sessão (por padr
 <details>
 <summary>O que acontece sem `ctx.web` ou `ctx.researchReport`? Falha em silêncio?</summary>
 
-Nunca em silêncio. Sem `ctx.web`, o `industry_track` falha em voz alta nomeando a capacidade ausente; sem `ctx.researchReport`, o `industry_report` segue o fallback embutido e grava `report.md` + `manifest.json` versionados, rotulados honestamente `engine: 'builtin-fallback'` e com claims marcados `unverified`. `ctx.jobs` é opcional: sem registro ou controller, `parallel: true` degrada para sequencial e as notas determinísticas de revisão/perspectivas ficam `skipped` com o motivo.
+Nunca em silêncio. Sem `ctx.web`, o `industry_track` falha em voz alta nomeando a capacidade ausente; sem `ctx.researchReport`, o `industry_report` segue o fallback embutido e grava `report.md` + `manifest.json` versionados, rotulados honestamente `engine: 'builtin-fallback'` e com claims marcados `unverified`. `ctx.jobs` é opcional para os caminhos de lote/relatório: sem registro ou controller, `parallel: true` degrada para sequencial e as notas determinísticas ficam `skipped` com o motivo. `industry_track` com `background: true` falha em voz alta sem controller; use o caminho em primeiro plano.
 
 </details>
 
@@ -278,7 +278,7 @@ Não. Injeta apenas `skills` e `tools`; serviços opcionais (`ctx.web`, `ctx.res
 <details>
 <summary>Qual é o custo de desempenho?</summary>
 
-Tudo é trabalho local determinístico: ler e gravar Markdown/JSON, calcular SHA-256 e validar estruturas, sem chamadas ao modelo. A rede só é usada no `industry_track` (e na ajuda web de `industry_map` / `company_scan`) e é limitada como orçamento em primeiro plano por `track.maxFetchesPerCall`, `track.maxResultsPerTopic` e `fetchTimeoutMs`; `offline: true` a desliga por completo.
+Tudo é trabalho local determinístico: ler e gravar Markdown/JSON, calcular SHA-256 e validar estruturas, sem chamadas ao modelo. A rede só é usada no `industry_track` (e na ajuda web de `industry_map` / `company_scan`) e é limitada por `track.maxFetchesPerCall`, `track.maxResultsPerTopic` e `fetchTimeoutMs`. O padrão é primeiro plano; `background: true` roda os mesmos orçamentos em um job quando há controller. `offline: true` a desliga por completo.
 
 </details>
 
@@ -303,7 +303,6 @@ Não. Lê formatos de texto (`.md/.txt/.csv/.tsv/.json`) e, com `ctx.officeKit`,
 - **Sem escrita em `ctx.attachment`** — a costura de anexos do rc2 só aceita imagens (PNG/JPEG/WebP/GIF); relatórios Markdown continuam como arquivos versionados do workspace, referenciados por caminho absoluto no resultado da ferramenta.
 - **PDF não é parseado** — Word/Excel precisam de `ctx.officeKit`; PDF deve ser convertido antes para texto/CSV.
 - **Skills em edição chinesa** — os skills de metodologia empacotados vêm em chinês; a edição em inglês é trabalho futuro.
-- **`industry_track` continua em primeiro plano** — limitado por `track.maxFetchesPerCall` e `fetchTimeoutMs`; o modo em segundo plano é trabalho futuro.
 - **O rascunho automático é mecânico** — resume artefatos e transforma pontos de dados com fonte em claims; a qualidade narrativa vem dos `draft`s escritos pelo modelo.
 
 ## Interoperabilidade com outros plugins DSH

@@ -75,6 +75,7 @@ const zh = {
   'label.noMetrics': '无指标',
   'label.skipped': '跳过',
   'label.job': 'job',
+  'label.background': '后台',
   'label.reportDir': '报告目录',
   'label.researchOnly': '仅供研究，不构成投资建议',
   'label.sources': '来源',
@@ -148,6 +149,7 @@ const en = {
   'label.noMetrics': 'No metrics',
   'label.skipped': 'Skipped',
   'label.job': 'job',
+  'label.background': 'Background',
   'label.reportDir': 'Report directory',
   'label.researchOnly': 'Research only — not investment advice',
   'label.sources': 'Sources',
@@ -240,6 +242,7 @@ function summaryFor(meta, t) {
     case 'industry-map':
       return `${meta.industry} · ${meta.nodes.length} ${t('label.nodes')} · ${meta.edges.length} ${t('label.edges')} · ${meta.gaps.length} ${t('label.gaps')}`
     case 'industry-track':
+      if (meta.background) return `${meta.industry} · ${t('label.background')} ${meta.background.jobId}`
       return `${meta.industry} · ${t('label.added')} ${meta.addedCount} / ${t('label.total')} ${meta.total}`
     case 'company-scan':
       return `${meta.name}${meta.ticker ? ` (${meta.ticker})` : ''} · ${meta.metrics.length} ${t('label.metrics')} · ${meta.gapCount} ${t('label.gaps')}`
@@ -344,6 +347,13 @@ function MapBody({ meta, t, openFile }) {
 }
 
 function TrackBody({ meta, t }) {
+  if (meta.background) {
+    return h(React.Fragment, null,
+      h('div', { style: S.row },
+        h('span', { style: S.chip }, `${t('label.background')}: ${meta.background.jobId}`)),
+      h('div', { style: S.code }, meta.background.note),
+      h('div', { style: S.code }, meta.path))
+  }
   return h(React.Fragment, null,
     h('div', { style: S.row },
       h('span', { style: S.chip }, `${t('label.added')}: ${meta.addedCount}`),

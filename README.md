@@ -100,7 +100,7 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 - **`industry_source`** —— 明确登记一条 URL（经 `ctx.web` 抓取并保存有界快照）或工作区文件到 `sources.json`，返回稳定的 `S<n>` 引用，供 `sourceRef` / `metrics.source` 使用；`fetched-page` 来源类型由此启用。
 - **`industry_map`** —— 构建或更新产业链结构图（`chain.json`）：上/中/下游节点、边与指标槽位。带 `value` 的指标必须带 `sourceRef`；无值槽位即显式缺口。节点 `status` 断言必须带 `statusAsOf`，可选 `taxonomyCode` 必须命中内置国民经济行业分类大类表。`renderSvg: true` 时另写确定性的、按层级分层的 `chain.svg` 网络图并高亮漏斗/枢纽瓶颈。`depth` 调节 web 辅助规模。种子笔记/文件与可选 `ctx.web` 摘要登记为可引用来源（`S1`、`S2`……）。
-- **`industry_track`** —— 经官方 `ctx.web` 缝隙跟踪公开源政策/要闻：按主题检索、显式 `urls`、RSS/Atom `feeds`、来源主机白/黑名单、`since` 过滤、预算内快照抓取（SHA-256 哈希与快照存储），按 URL 版本化合并进 `timeline.jsonl`。同 URL 内容变化会追加新版本；抓取失败不会覆盖已有快照证据。条目可带经校验的 `evidenceCategory`；`depth` 调节预算。web 能力不可达时响亮失败。
+- **`industry_track`** —— 经官方 `ctx.web` 缝隙跟踪公开源政策/要闻：按主题检索、显式 `urls`、RSS/Atom `feeds`、来源主机白/黑名单、`since` 过滤、预算内快照抓取（SHA-256 哈希与快照存储），按 URL 版本化合并进 `timeline.jsonl`。同 URL 内容变化会追加新版本；抓取失败不会覆盖已有快照证据。条目可带经校验的 `evidenceCategory`；`depth` 调节预算。`background: true` 且有可用 jobs controller 时启动后台 job 并立即返回 job id。web 能力不可达时响亮失败。
 - **`company_scan`** —— 以工作区数据文件生成公司速览卡（`card.json` + `card.md`）：SHA-256 哈希、Markdown 大纲、数字候选行（每个数字可标注文件与行号），另可选 `ctx.web` 引用补充。卡片带上市状态（含 `statusAsOf`）、格式校验的 `ticker`、可选 `industries` 标签与带来源的价格/估值指标（各带 `source` + `asOf`）。批量模式（`companies`）隔离单个坏公司、不中断整批；`depth` 调节 web 补充规模。挂载 `ctx.officeKit` 时 `.doc/.docx/.xls/.xlsx/.odt/.ods` 先转 txt/csv；PDF 仍不解析。
 - **`industry_report`** —— 汇总结构图、时间线与公司卡产出可核查报告。产出前跑确定性交付契约校验（区块、状态/价格断言、占位符残留；不通过即响亮失败，绝不交付半成品）。时间线条目按 `evidenceCategory` 分组。确定性正反方（bull/bear）合成把「有来源且带日期的数值」列为多方、「缺口与数据质量发现」列为空方，嵌入报告多视角小节，并由确定性笔记 job 写回 `perspectives-note.md` 入账本。挂载 `ctx.researchReport` 引擎时证据/章节/claims 提交其 `assemble` 封存并回传逐 claim 结论；缺席时内置降级路径写入版本化 `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json`（含 SHA-256 来源回溯表），并如实标注 `engine: 'builtin-fallback'`。
 - **产物版本账本** —— `industry_map` / `industry_track` / `industry_source` / `company_scan` / `industry_report` 落盘的 `timeline.jsonl`、`sources.json`、种子笔记、快照、卡片与报告都会向 `versions.jsonl` 追加记录；读取时校验哈希，不一致即响亮失败。
@@ -118,9 +118,9 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 带 `chain` 调用：校验（悬空边、无来源数值、非法 tier、重复 id、status/statusAsOf、未知 `taxonomyCode`——带完整问题清单响亮失败）并落盘 `chain.json`，随后列出显式缺口槽位与瓶颈节点。不带 `chain` 调用：返回当前图、已登记来源与可选 `ctx.web` 产业链结构摘要，供模型迭代。`renderSvg: true` 时另写确定性的 `chain.svg`。`depth`（quick/standard/comprehensive）调节 web 辅助检索规模。返回与上次 `research-state.json` 相比的 `delta` 摘要。发出 `industry-research/map` 事件。
 
-#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory?, background? })`
 
-经 `ctx.web` 逐主题检索（`topics: []` 可关闭），加入显式 `urls`，解析 RSS/Atom `feeds`，按白/黑名单与 `since` 过滤，在调用预算内抓取页面快照，保存有界正文到 `snapshots/`，把每个候选登记为 `sources.json` 来源（`fetched-page` 或明确标注的 `search-snippet`），再合并进 `timeline.jsonl`。同 URL 内容变化追加新版本。`depth` 调节预算；`evidenceCategory` 为本批条目打分类标签。`fetchFailed` 与 `searchTruncated` 如实报告抓取失败/检索截断。发出 `industry-research/track` 事件。
+经 `ctx.web` 逐主题检索（`topics: []` 可关闭），加入显式 `urls`，解析 RSS/Atom `feeds`，按白/黑名单与 `since` 过滤，在调用预算内抓取页面快照，保存有界正文到 `snapshots/`，把每个候选登记为 `sources.json` 来源（`fetched-page` 或明确标注的 `search-snippet`），再合并进 `timeline.jsonl`。同 URL 内容变化追加新版本。`depth` 调节预算；`evidenceCategory` 为本批条目打分类标签。`fetchFailed` 与 `searchTruncated` 如实报告抓取失败/检索截断。`background: true`（需要 `ctx.jobs` 与可用 controller）立即返回 job id，同一前台路径在 job 内运行，结果用 `job_output` 读取。发出 `industry-research/track` 事件。
 
 #### `industry_source({ industry, url? | file?, title? })`
 
@@ -267,7 +267,7 @@ profile patch 覆盖示例：
 <details>
 <summary>没挂 `ctx.web` 或 `ctx.researchReport` 会怎样？会静默失效吗？</summary>
 
-不会静默。缺少 `ctx.web` 时 `industry_track` 响亮失败并点名缺失能力；缺少 `ctx.researchReport` 时 `industry_report` 走内置降级路径，写版本化 `report.md` + `manifest.json` 并如实标注 `engine: 'builtin-fallback'`，claims 标记 `unverified`。`ctx.jobs` 可选：注册表或 controller 缺失时 `parallel: true` 顺序降级，确定性审阅/正反方笔记记为 `skipped` 并写明原因。
+不会静默。缺少 `ctx.web` 时 `industry_track` 响亮失败并点名缺失能力；缺少 `ctx.researchReport` 时 `industry_report` 走内置降级路径，写版本化 `report.md` + `manifest.json` 并如实标注 `engine: 'builtin-fallback'`，claims 标记 `unverified`。`ctx.jobs` 对批量和报告路径可选：注册表或 controller 缺失时 `parallel: true` 顺序降级，确定性审阅/正反方笔记记为 `skipped` 并写明原因；但 `industry_track` 的 `background: true` 在无 controller 时会响亮失败，改用默认前台路径。
 
 </details>
 
@@ -281,7 +281,7 @@ profile patch 覆盖示例：
 <details>
 <summary>性能开销多大？</summary>
 
-全是本地确定性计算：读写 Markdown/JSON、算 SHA-256、校验结构，不调用模型。联网只发生在 `industry_track`（以及 `industry_map` / `company_scan` 的 web 辅助）里，且被 `track.maxFetchesPerCall`、`track.maxResultsPerTopic` 与 `fetchTimeoutMs` 限定为前台预算；`offline: true` 可完全关掉联网。
+全是本地确定性计算：读写 Markdown/JSON、算 SHA-256、校验结构，不调用模型。联网只发生在 `industry_track` / `industry_source`（以及 `industry_map` / `company_scan` 的 web 辅助）里，且被 `track.maxFetchesPerCall`、`track.maxResultsPerTopic` 与 `fetchTimeoutMs` 限定；默认前台，`background: true` 在有 controller 时把这些预算放进后台 job。`offline: true` 可完全关掉联网。
 
 </details>
 
@@ -307,7 +307,6 @@ profile patch 覆盖示例：
 - **PDF 不解析** —— Word/Excel 需要可选 `ctx.officeKit`；PDF 仍需先转文本/CSV。
 - **工具描述与报告固定文案仍为中文** —— 两套技能与 Web 卡片已双语/本地化，但本版本的 tool description 与报告固定样板仍是中文。
 - **引擎路径的来源标记** —— `dsh-research-report` 会把内联工作区证据记为 `originUnverified`（字节不可变，但 origin 由调用方断言）；报告结果会带这条说明。
-- **`industry_track` 仍为前台** —— 由 `track.maxFetchesPerCall` 与 `fetchTimeoutMs` 界定；后台模式为后续工作。
 - **自动草稿是机械组装** —— 它把有来源的链/公司数值与近期时间线条目生成 claims；叙述质量来自模型撰写的 `draft`。
 
 ## 互操作性
