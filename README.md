@@ -321,6 +321,7 @@ profile patch 覆盖示例：
 - **patch 只 insert 自己** —— 组合包 patch 只插入自己那一行，从不覆写内置行的 `config`。
 - **与 `dsh-research-report` 的契约在类型侧** —— `AssembleReportRequest` 等以 type-only devDependency 引入、构建时擦除，运行时只经 `ctx.get('researchReport')` 查找；未挂载时走内置降级，绝不静默编造封存结果。
 - **与 `dsh-base`** —— `ctx.web` 由 base bundle 组合；缺失时 `industry_track` 响亮失败并给出挂载指引。可选 Office 桥需要 profile 挂载 `ctx.officeKit`；插件客户端面需要 Web profile。
+- **定时刷新交给宿主调度** —— 插件不注册定时器；用宿主的 schedule 能力运行一个提示词，调用带显式 `urls`/`feeds` 的 `industry_track`。见 [docs/scheduling.md](docs/scheduling.md)。
 - **持续体检** —— `.github/workflows/plugin-doctor.yml` 跑插件体检；结论以工作流输出为准。
 - **可选 preset 是 patch，不是 bundle 行** —— 应用 `presets/industry-research.patch.yml` 会禁用宿主行并在新 preset 内挂载本包；它镜像 DSH 0.3.0-rc.2 的 standard preset 子插件列表，升级宿主时需复核。
 

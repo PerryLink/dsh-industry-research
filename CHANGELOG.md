@@ -12,6 +12,7 @@
 - Optional read-only `ctx.industryResearch` service (`listIndustries`, `readArtifacts`), optional `/industry-research` command, and an opt-in research preset patch (`presets/industry-research.patch.yml`).
 - Optional `ctx.officeKit` bridge for Word/Excel data files (converted text/CSV is stored under `<industryRoot>/converted/` and referenced from the card source).
 - English methodology-skill edition (`skills-en/`) selected by the new `skillsLocale` config.
+- Scheduling guide (`docs/scheduling.md`) for host-owned recurring `industry_track` runs with explicit `urls`/`feeds`.
 - Environment-driven tests for the jobs-controller refusal, snapshots/sources/ledger integrity, URL/RSS tracking, Office conversion, service/command, and the opt-in preset.
 
 ### Fixed

@@ -317,6 +317,7 @@ O plugin só consome costuras públicas e não assume nenhum recurso compartilha
 - **O patch só insere a si mesmo** — o patch do bundle insere a própria linha e nunca sobrescreve o `config` de uma linha embutida.
 - **O contrato com o `dsh-research-report` é de tipos** — `AssembleReportRequest` e companhia entram como devDependency type-only, apagada no build; em tempo de execução só se busca `ctx.get('researchReport')`, e sem ele roda o fallback embutido: resultados selados nunca são inventados.
 - **Com o `dsh-base`** — o `ctx.web` é composto pelo bundle base; quando falta, o `industry_track` falha em voz alta com orientação de montagem.
+- **Atualização agendada usa o scheduler do host** — o plugin não registra temporizadores; use a capacidade schedule do host para executar um prompt que chame `industry_track` com `urls`/`feeds` explícitos. Veja [docs/scheduling.md](docs/scheduling.md).
 - **Verificações contínuas** — o `.github/workflows/plugin-doctor.yml` roda o doctor de plugins; o veredicto é o que esse workflow reportar.
 
 ## Permissões e dados

@@ -321,6 +321,7 @@ The plugin consumes public seams only and takes over no shared resource:
 - **The patch only inserts itself** — the bundle patch inserts its own row and never overwrites a built-in row's `config`.
 - **The `dsh-research-report` contract is type-side** — `AssembleReportRequest` and friends come in as type-only devDependency imports erased at build time; at runtime only `ctx.get('researchReport')` is looked up, and without it the builtin fallback runs — sealed results are never invented.
 - **With `dsh-base`** — `ctx.web` is composed by the base bundle; when missing, `industry_track` fails loud with mount guidance. The optional Office bridge needs a profile that mounts `ctx.officeKit`; a plugin client face needs a Web profile.
+- **Scheduled refresh uses the host scheduler** — the plugin registers no timer; use the host's schedule capability to run a prompt that calls `industry_track` with explicit `urls`/`feeds`. See [docs/scheduling.md](docs/scheduling.md).
 - **Continuous check-ups** — `.github/workflows/plugin-doctor.yml` runs the plugin doctor; the verdicts are whatever that workflow reports.
 - **The opt-in preset is a patch, not a bundle row** — applying `presets/industry-research.patch.yml` disables the host row and mounts the pack inside a new preset; it mirrors the DSH 0.3.0-rc.2 standard preset child list, so re-check it on a host upgrade.
 

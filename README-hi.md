@@ -318,6 +318,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 - **patch केवल स्वयं को insert करता है** — bundle patch अपनी ही पंक्ति डालता है और किसी अंतर्निहित पंक्ति का `config` कभी नहीं लिखता।
 - **`dsh-research-report` के साथ अनुबंध टाइप-पक्ष पर** — `AssembleReportRequest` आदि type-only devDependency के रूप में आते हैं और build में मिट जाते हैं; रनटाइम पर केवल `ctx.get('researchReport')` खोजा जाता है, और उसके बिना अंतर्निहित फ़ॉलबैक चलता है — सील्ड परिणाम कभी गढ़े नहीं जाते।
 - **`dsh-base` के साथ** — `ctx.web` base bundle द्वारा संयोजित होता है; अनुपस्थित हो तो `industry_track` माउंट-मार्गदर्शन के साथ ज़ोर से विफल होता है।
+- **निर्धारित रिफ़्रेश host scheduler से** — प्लगइन टाइमर पंजीकृत नहीं करता; host की schedule क्षमता से ऐसा prompt चलाएँ जो स्पष्ट `urls`/`feeds` के साथ `industry_track` कॉल करे। देखें [docs/scheduling.md](docs/scheduling.md)।
 - **निरंतर जाँच** — `.github/workflows/plugin-doctor.yml` प्लगइन डॉक्टर चलाता है; निर्णय वही है जो वह workflow बताए।
 
 ## अनुमतियाँ और डेटा
