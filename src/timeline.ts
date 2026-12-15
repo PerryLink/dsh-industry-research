@@ -91,15 +91,29 @@ export function normalizeUrl(url: string): string {
  * @returns whether the URL may be tracked.
  */
 export function sourceAllowed(url: string, allowlist: readonly string[], blocklist: readonly string[]): boolean {
-  let host = ''
+  let parsed: URL
   try {
-    host = new URL(url).hostname.toLowerCase()
+    parsed = new URL(url)
   } catch {
-    host = ''
+    return false
   }
+  if (parsed.hostname === '') return false
+  const host = parsed.hostname.toLowerCase()
   const matches = (entry: string): boolean => {
     const normalized = entry.toLowerCase()
-    if (normalized.includes('://')) return url.toLowerCase().startsWith(normalized)
+    if (normalized.includes('://')) {
+      let base: URL
+      try {
+        base = new URL(entry)
+      } catch {
+        return false
+      }
+      if (base.protocol !== parsed.protocol || base.hostname.toLowerCase() !== host || base.port !== parsed.port) return false
+      const prefix = base.pathname.toLowerCase()
+      if (prefix === '/') return true
+      const path = parsed.pathname.toLowerCase()
+      return path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`)
+    }
     return host === normalized || host.endsWith(`.${normalized}`)
   }
   if (blocklist.some(matches)) return false
@@ -164,7 +178,7 @@ export function validateEvidenceCategory(value: unknown): string[] {
  * @param maxEntries - retention cap (oldest dropped first).
  * @returns the merge outcome.
  */
-export async function mergeTimeline(path: string, batch: readonly TimelineEntry[], maxEntries: number): Promise<TimelineMerge> {
+async function mergeTimelineUnlocked(path: string, batch: readonly TimelineEntry[], maxEntries: number): Promise<TimelineMerge> {
   for (const entry of batch) {
     const problems = validateEvidenceCategory(entry.evidenceCategory)
     if (problems.length > 0) throw new Error(problems.join('；'))
@@ -188,4 +202,14 @@ export async function mergeTimeline(path: string, batch: readonly TimelineEntry[
   await mkdir(dirname(path), { recursive: true })
   await writeFile(path, kept.map(entry => JSON.stringify(entry)).join('\n') + (kept.length > 0 ? '\n' : ''), 'utf8')
   return { added, duplicates, total: kept.length, truncated }
+}
+
+const mergeQueues = new Map<string, Promise<void>>()
+
+/** Serialize timeline merges per path so concurrent tools never overwrite each other. */
+export async function mergeTimeline(path: string, batch: readonly TimelineEntry[], maxEntries: number): Promise<TimelineMerge> {
+  const previous = mergeQueues.get(path) ?? Promise.resolve()
+  const run = previous.catch(() => undefined).then(() => mergeTimelineUnlocked(path, batch, maxEntries))
+  mergeQueues.set(path, run.then(() => undefined, () => undefined))
+  return run
 }

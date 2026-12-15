@@ -117,6 +117,25 @@ export async function updateResearchState(
   gaps: string[],
   capturedAt: string,
 ): Promise<ResearchStateDelta> {
+  const previous = updateQueues.get(statePath) ?? Promise.resolve()
+  const run = previous.catch(() => undefined).then(() =>
+    updateResearchStateUnlocked(statePath, versionsPath, artifact, depth, sourceUrls, evidenceCategoryCounts, gaps, capturedAt))
+  updateQueues.set(statePath, run.then(() => undefined, () => undefined))
+  return run
+}
+
+const updateQueues = new Map<string, Promise<void>>()
+
+async function updateResearchStateUnlocked(
+  statePath: string,
+  versionsPath: string,
+  artifact: string,
+  depth: ResearchDepth,
+  sourceUrls: string[],
+  evidenceCategoryCounts: Record<string, number>,
+  gaps: string[],
+  capturedAt: string,
+): Promise<ResearchStateDelta> {
   const prev = await readResearchState(statePath)
   const versions = await readVersions(versionsPath)
   const next: ResearchState = { depth, artifactHashes: latestHashes(versions), sourceUrls, evidenceCategoryCounts, gaps, capturedAt }

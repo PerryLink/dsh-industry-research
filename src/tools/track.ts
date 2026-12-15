@@ -189,6 +189,9 @@ export function buildIndustryTrackTool(ctx: Context, config: ResolvedConfig) {
       await pool(fetchable, FETCH_CONCURRENCY, async (candidate) => {
         try {
           const outcome = await web.fetch({ url: candidate.url }, requestSignal(exec.signal, config.fetchTimeoutMs))
+          if (outcome.statusCode < 200 || outcome.statusCode >= 300) {
+            throw new Error(`web fetch returned HTTP ${outcome.statusCode}`)
+          }
           snapshots.set(candidate.url, sha256Of(outcome.body.content))
         } catch (error) {
           fetchFailed.push({ url: candidate.url, note: webErrorMessage(error) })

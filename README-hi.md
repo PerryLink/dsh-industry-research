@@ -6,7 +6,7 @@
 
 # dsh-industry-research
 
-वर्तमान संस्करण `0.3.34`।
+वर्तमान संस्करण `0.3.35`।
 
 **उद्योग शोध को एक जाँचने योग्य साक्ष्य-श्रृंखला बनाएँ — हर संख्या के साथ स्रोत और तिथि, हर अंतराल की स्पष्ट घोषणा।**
 
@@ -17,10 +17,10 @@ DeepSeek Harness के लिए उद्योग एवं कंपनी �
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2--0%20%3C0.4.0--0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-industry-research?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-industry-research)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-industry-research/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-industry-research/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.9.0-339933?style=flat-square&labelColor=2B3245)](#संगतता)
+[![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#संगतता)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-industry-research?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-industry-research/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-industry-research?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-industry-research)
@@ -59,7 +59,7 @@ README का hero अब **वास्तविक टूल-परिणा�
    ```sh
    # git चैनल (commit पिन करता है; पहला add प्रोफ़ाइल के pnpm-workspace.yaml में allowBuilds प्रविष्टि लिखता है)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # npm चैनल (npm प्रकाशन विलंब: registry latest=0.3.29 (2026-12-14 तक); स्थानीय संस्करण 0.3.34 GitHub Release के रूप में प्रकाशित है, npm चैनल बहाल होने पर आगे बढ़ाया जाएगा)
+   # npm चैनल
    dsh plugin --profile demo add dsh-industry-research
    ```
 
@@ -318,9 +318,9 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 
 | आयाम | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (alpha लाइन, 2026-12-05 को सत्यापित); npm प्रकाशित लाइन `dsh-v0.2.2-rc.4` (2026-11-18 को सत्यापित); `package.json` में `engines.dsh` घोषित `>=0.2.2-0 <0.3.0`. 0.1.2-rc.1 (2026-11-18 को अनुकूलित): सत्र envelope अपना ignorable फ़ील्ड केवल मौजूदा लॉग पठन-संगतता के लिए रखता है — Session.append अब भी उसे स्टाम्प नहीं कर सकता, इसलिए audit-gate व्यवहार अपरिवर्तित है। 2026-11-18 को `0.1.7-rc.2` प्रकाशित peers के विरुद्ध सत्यापित (पूर्ण gate श्रृंखला; वास्तविक प्रोफ़ाइल इंस्टॉल स्मोक साप्ताहिक और प्रति-PR `compat.yml` job में चलता है)। |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12 को सत्यापित); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer श्रेणियाँ `package.json` में हैं। |
 | Node | `^24.22.3 \|\| >=26.13.1`, केवल ESM (`"type": "module"`). |
-| Peer निर्भरताएँ | `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5-alpha.1`, और `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer रेंज `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; सभी आधिकारिक `dsh-base` bundle द्वारा संयोजित)। |
+| Peer निर्भरताएँ | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`, और `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer रेंज `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; सभी आधिकारिक `dsh-base` bundle द्वारा संयोजित)। |
 | प्लेटफ़ॉर्म | जहाँ DSH चले; टूल शुद्ध host-side TypeScript हैं, कोई ब्राउज़र-आधा नहीं। |
 | वैकल्पिक क्षमताएँ | निष्पादन समय पर खोजी जाती हैं (कभी इंजेक्ट नहीं): `ctx.web` (सार्वजनिक-स्रोत पुनर्प्राप्ति — `dsh-base` द्वारा संयोजित) और `ctx.researchReport` (सहोदर `dsh-research-report` का सीलिंग इंजन)। |
 

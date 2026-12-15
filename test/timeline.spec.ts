@@ -58,6 +58,15 @@ describe('sourceAllowed', () => {
     expect(sourceAllowed('https://example.com/x', ['gov.cn'], [])).toBe(false)
     expect(sourceAllowed('https://bad.gov.cn/x', ['gov.cn'], ['bad.gov.cn'])).toBe(false)
     expect(sourceAllowed('https://www.gov.cn/zhengce/1', ['https://www.gov.cn/zhengce/'], [])).toBe(true)
+    expect(sourceAllowed('not a url', [], [])).toBe(false)
+  })
+
+  it('matches URL allowlist entries by scheme, host and path boundary', () => {
+    expect(sourceAllowed('https://www.gov.cn/zhengce/1', ['https://www.gov.cn/zhengce/'], [])).toBe(true)
+    expect(sourceAllowed('https://www.gov.cn/zhengce', ['https://www.gov.cn/zhengce'], [])).toBe(true)
+    expect(sourceAllowed('https://www.gov.cn/zhengce/../other', ['https://www.gov.cn/zhengce/'], [])).toBe(false)
+    expect(sourceAllowed('https://www.gov.cn.evil.test/zhengce/1', ['https://www.gov.cn'], [])).toBe(false)
+    expect(sourceAllowed('https://www.gov.cn/other', ['https://www.gov.cn/zhengce/'], [])).toBe(false)
   })
 })
 
@@ -119,5 +128,16 @@ describe('readTimeline + mergeTimeline', () => {
     expect(merge.total).toBe(3)
     const read = await readTimeline(file)
     expect(read.entries.map(item => item.url)).toEqual(['https://a.test/2', 'https://a.test/3', 'https://a.test/4'])
+  })
+
+  it('serializes concurrent merges so neither batch loses entries', async () => {
+    const dir = await tempDir()
+    const file = path.join(dir, 'timeline.jsonl')
+    await Promise.all([
+      mergeTimeline(file, [entry('https://a.test/1')], 500),
+      mergeTimeline(file, [entry('https://a.test/2')], 500),
+    ])
+    const read = await readTimeline(file)
+    expect(read.entries.map(item => item.url).sort()).toEqual(['https://a.test/1', 'https://a.test/2'])
   })
 })

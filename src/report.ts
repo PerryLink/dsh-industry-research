@@ -8,7 +8,7 @@
  */
 
 import { writeFile, mkdir } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import { isIsoDate, validateStatus } from './chain.ts'
 import type { ChainMap } from './chain.ts'
 import { EVIDENCE_CATEGORIES, type EvidenceCategory } from './timeline.ts'
@@ -58,7 +58,8 @@ const AUTO_TIMELINE_CLAIMS = 10
 /** Render a source origin without leaking an absolute local path (local paths become root-relative). */
 function reportOrigin(origin: string, industryRoot: string | undefined): string {
   if (industryRoot === undefined || !isAbsolute(origin)) return origin
-  return rootRelative(industryRoot, origin)
+  const relative = rootRelative(industryRoot, origin)
+  return relative.startsWith('..') ? basename(origin) : relative
 }
 
 /**

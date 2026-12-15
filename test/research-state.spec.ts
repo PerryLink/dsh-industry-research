@@ -64,4 +64,17 @@ describe('updateResearchState', () => {
     const ledger = await readVersions(versionsPath)
     expect(ledger.some(record => record.artifact === '白酒/research-state.json')).toBe(true)
   })
+
+  it('serializes concurrent updates without corrupting the state file', async () => {
+    const dir = await tempDir()
+    const statePath = join(dir, 'research-state.json')
+    const versionsPath = join(dir, 'versions.jsonl')
+    await Promise.all([
+      updateResearchState(statePath, versionsPath, 'research-state.json', 'quick', ['a'], {}, [], '2026-08-24T00:00:00.000Z'),
+      updateResearchState(statePath, versionsPath, 'research-state.json', 'standard', ['b'], {}, [], '2026-08-24T00:00:01.000Z'),
+    ])
+    const state = JSON.parse(await readFile(statePath, 'utf8')) as ResearchState
+    expect([['a'], ['b']]).toContainEqual(state.sourceUrls)
+    expect((await readVersions(versionsPath)).length).toBe(2)
+  })
 })

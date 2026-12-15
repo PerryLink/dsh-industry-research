@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+## [0.3.35] - 2026-12-15
+
 ### Fixed
 
-- Docs: the five-language README npm channel line no longer claims `0.3.25` was published; it now states the npm release lag: registry latest=0.3.29 (as of 2026-12-14), local version 0.3.34 published as a GitHub Release, npm channel follow-up pending. No code/API change.
+- Security, correctness, documentation, and DSH 0.3.x compatibility fixes from the 2026-12-14 audit; peer dependencies aligned to the 0.3 line.
+- Docs: the five-language README install comments no longer claim a stale npm-channel version; compatibility rows and peer ranges match the current `package.json`. No code/API change.
 
 ## [0.3.34] - 2026-12-13
 

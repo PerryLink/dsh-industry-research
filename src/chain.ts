@@ -168,6 +168,13 @@ export function validateChainMap(map: ChainMap, now: Date = new Date(), sources?
           if (citation.problem !== undefined) problems.push(citation.problem)
         }
       }
+      if (metric.asOf !== undefined) {
+        if (typeof metric.asOf !== 'string' || !isIsoDate(metric.asOf)) {
+          problems.push(`node "${node.id}" metric "${metric.key}" asOf ${JSON.stringify(metric.asOf)} is not a valid ISO-8601 date`)
+        } else if (Date.parse(metric.asOf) > now.getTime()) {
+          problems.push(`node "${node.id}" metric "${metric.key}" asOf ${JSON.stringify(metric.asOf)} is in the future (now ${now.toISOString()})`)
+        }
+      }
     }
   }
   for (const edge of map.edges) {

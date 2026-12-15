@@ -98,6 +98,8 @@ describe('industry_report builtin-fallback path', () => {
     expect(markdown).toContain('builtin-fallback')
     expect(markdown).toContain('来源回溯表')
     expect(markdown).toContain('unverified')
+    expect(markdown).not.toContain('../data/source.md')
+    expect(markdown).toContain('source.md')
     expect(markdown).toContain('上游原料 的 价格 为 10元')
     const manifest = JSON.parse(await readFile(value.manifestPath!, 'utf8')) as {
       engine: string

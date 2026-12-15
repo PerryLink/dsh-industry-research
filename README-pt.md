@@ -6,7 +6,7 @@
 
 # dsh-industry-research
 
-Versão atual `0.3.34`.
+Versão atual `0.3.35`.
 
 **Transforme uma pesquisa setorial em uma cadeia de evidências verificável: cada número leva fonte e data, cada lacuna é declarada.**
 
@@ -17,10 +17,10 @@ Um pacote de domínio de pesquisa setorial e empresarial para o DeepSeek Harness
 [Instalação](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2--0%20%3C0.4.0--0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
 [![npm](https://img.shields.io/npm/v/dsh-industry-research?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-industry-research)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-industry-research/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-industry-research/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.9.0-339933?style=flat-square&labelColor=2B3245)](#compatibilidade)
+[![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#compatibilidade)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-industry-research?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-industry-research/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-industry-research?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-industry-research)
@@ -59,7 +59,7 @@ O hero do README é agora uma **captura real do cartão de resultado da ferramen
    ```sh
    # canal git (fixa o commit; o primeiro add grava uma entrada allowBuilds no pnpm-workspace.yaml do perfil)
    dsh plugin --profile demo add "github:PerryLink/dsh-industry-research#<sha>"
-   # canal npm (atraso de publicação no npm: latest do registry=0.3.29 (em 2026-12-14); a versão local 0.3.34 está publicada como GitHub Release, pendente da recuperação do canal npm)
+   # canal npm
    dsh plugin --profile demo add dsh-industry-research
    ```
 
@@ -318,9 +318,9 @@ O `dsh-industry-research` só consome costuras públicas: `ctx.tools`, `ctx.skil
 
 | Dimensão | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (linha alpha, verificada em 2026-12-05); linha npm publicada `dsh-v0.2.2-rc.4` (verificada em 2026-11-18). O `package.json` declara `engines.dsh` `>=0.2.2-0 <0.3.0`. 0.1.2-rc.1 (adaptado em 2026-11-18): o envelope de sessão mantém o campo ignorable apenas para compatibilidade de leitura de logs existentes — Session.append continua sem poder carimbá-lo, então o comportamento do gate de auditoria não muda. Verificado em 2026-11-18 contra os peers publicados `0.1.7-rc.2` (cadeia completa de gates; o smoke de instalação real no perfil roda no job semanal e por PR `compat.yml`). |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado em 2026-12-12); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; as faixas de peers DSH estão em `package.json`. |
 | Node | `^24.22.3 \|\| >=26.13.1`, só ESM (`"type": "module"`). |
-| Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5-alpha.1` e `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (faixa peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; todos compostos pelo bundle oficial `dsh-base`). |
+| Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3` e `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (faixa peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; todos compostos pelo bundle oficial `dsh-base`). |
 | Plataforma | Onde o DSH rodar; as ferramentas são TypeScript puro do lado host, sem metade de navegador. |
 | Capacidades opcionais | Buscadas em tempo de execução (nunca injetadas): `ctx.web` (recuperação de fontes públicas — composto pelo `dsh-base`) e `ctx.researchReport` (o motor de selagem do plugin irmão `dsh-research-report`). |
 

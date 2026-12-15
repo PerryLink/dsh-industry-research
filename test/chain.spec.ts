@@ -66,6 +66,14 @@ describe('validateChainMap', () => {
     expect(validateChainMap(map).some(problem => problem.includes('non-finite'))).toBe(true)
   })
 
+  it('rejects an invalid or future metric asOf', () => {
+    const map = validMap()
+    map.nodes[0]!.metrics[0]!.asOf = 'not-a-date'
+    expect(validateChainMap(map, new Date('2026-08-24T00:00:00.000Z')).some(problem => problem.includes('asOf') && problem.includes('ISO-8601'))).toBe(true)
+    map.nodes[0]!.metrics[0]!.asOf = '2099-01-01'
+    expect(validateChainMap(map, new Date('2026-08-24T00:00:00.000Z')).some(problem => problem.includes('asOf') && problem.includes('future'))).toBe(true)
+  })
+
   it('rejects a sourceRef that does not resolve to a registered source', () => {
     const map = validMap()
     map.nodes[0]!.metrics[0]!.sourceRef = 'S99'

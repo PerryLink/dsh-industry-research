@@ -9,6 +9,7 @@
  */
 
 import { isAbsolute, resolve, sep } from 'node:path'
+import { realpathSync } from 'node:fs'
 
 /** Windows device names that cannot serve as directory segments. */
 const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/iu
@@ -75,6 +76,18 @@ export function resolveWorkspaceFile(cwd: string, file: string): string {
   const target = isAbsolute(file) ? resolve(file) : resolve(base, file)
   if (target !== base && !target.startsWith(base + sep)) {
     throw new Error(`path escapes the session workspace: ${JSON.stringify(file)}`)
+  }
+  // Reject symlinks that resolve outside the workspace even though their
+  // lexical path looks contained.
+  try {
+    const realBase = realpathSync(base)
+    const realTarget = realpathSync(target)
+    if (realTarget !== realBase && !realTarget.startsWith(realBase + sep)) {
+      throw new Error(`path escapes the session workspace through a symlink: ${JSON.stringify(file)}`)
+    }
+  } catch (error) {
+    if (error instanceof Error && /escapes the session workspace/u.test(error.message)) throw error
+    // Non-existent paths are left for the caller's read error.
   }
   return target
 }

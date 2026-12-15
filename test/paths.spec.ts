@@ -5,6 +5,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { resolveContained, resolveIndustryRoot, resolveWorkspaceFile, safeSegment } from '../src/paths.ts'
 
@@ -32,6 +34,20 @@ describe('resolveWorkspaceFile', () => {
     expect(() => resolveWorkspaceFile(cwd, '../outside.md')).toThrow(/escapes/u)
     expect(() => resolveWorkspaceFile(cwd, resolve('/tmp/elsewhere/x.md'))).toThrow(/escapes/u)
     expect(resolveWorkspaceFile(cwd, resolve(cwd, 'inner.md'))).toBe(resolve(cwd, 'inner.md'))
+  })
+
+  it('rejects a symlink whose real path escapes the workspace', () => {
+    const base = mkdtempSync(resolve(tmpdir(), 'ir-path-guard-'))
+    try {
+      const workspace = resolve(base, 'workspace')
+      mkdirSync(workspace)
+      const outside = resolve(base, 'outside.md')
+      writeFileSync(outside, 'outside')
+      symlinkSync(outside, resolve(workspace, 'linked.md'))
+      expect(() => resolveWorkspaceFile(workspace, 'linked.md')).toThrow(/symlink/u)
+    } finally {
+      rmSync(base, { recursive: true, force: true })
+    }
   })
 })
 

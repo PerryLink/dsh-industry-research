@@ -121,6 +121,27 @@ describe('industry_track over the real web seam', () => {
     expect(beyond?.note).toContain('超出本次抓取预算')
   })
 
+  it('does not hash an HTTP error page as a source snapshot', async () => {
+    const base = await setup()
+    await mountWeb(base, stubSearch([
+      { url: 'https://bad.test/404', title: '错误页', publishedAt: '2026-08-01' },
+    ]), {
+      id: 'stub-http-404',
+      available: () => true,
+      fetch: async (request: { url: string }) => ({
+        url: request.url,
+        statusCode: 404,
+        body: { kind: 'text' as const, content: 'not found' },
+        truncated: false,
+      }),
+    })
+    const result = await callTool(base, 'industry_track', { industry: '示例' })
+    const value = result.value as unknown as IndustryTrackValue
+    expect(value.added).toHaveLength(1)
+    expect(value.added[0]?.snapshotHash).toBeNull()
+    expect(value.added[0]?.note).toContain('HTTP 404')
+  })
+
   it('stamps every appended entry with the requested evidence category', async () => {
     const base = await setup()
     await mountWeb(base, stubSearch([
