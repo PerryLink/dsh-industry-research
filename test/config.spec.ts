@@ -17,7 +17,8 @@ describe('resolveConfig', () => {
     expect(resolved.sourceBlocklist).toEqual([])
     expect(resolved.offline).toBe(false)
     expect(resolved.skillsDir).toBeUndefined()
-    expect(resolved.track).toEqual({ maxResultsPerTopic: 10, maxFetchesPerCall: 10 })
+    expect(resolved.skillsLocale).toBe('zh')
+    expect(resolved.track).toEqual({ maxResultsPerTopic: 10, maxFetchesPerCall: 10, storeSnapshots: true, maxSnapshotBytes: 1_000_000 })
     expect(resolved.scan).toEqual({ maxFileBytes: 1_048_576, maxFigureCandidates: 100, strictTicker: true })
   })
 
@@ -25,14 +26,18 @@ describe('resolveConfig', () => {
     const resolved = resolveConfig({
       industryRoot: 'research',
       offline: true,
+      skillsLocale: 'en',
       sourceBlocklist: ['example.com'],
-      track: { maxResultsPerTopic: 3, maxFetchesPerCall: 2 },
+      track: { maxResultsPerTopic: 3, maxFetchesPerCall: 2, storeSnapshots: false, maxSnapshotBytes: 2048 },
       scan: { maxFileBytes: 1024, maxFigureCandidates: 5, strictTicker: false },
     })
     expect(resolved.industryRoot).toBe('research')
     expect(resolved.offline).toBe(true)
+    expect(resolved.skillsLocale).toBe('en')
     expect(resolved.sourceBlocklist).toEqual(['example.com'])
     expect(resolved.track.maxResultsPerTopic).toBe(3)
+    expect(resolved.track.storeSnapshots).toBe(false)
+    expect(resolved.track.maxSnapshotBytes).toBe(2048)
     expect(resolved.scan.maxFigureCandidates).toBe(5)
     expect(resolved.scan.strictTicker).toBe(false)
   })

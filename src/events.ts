@@ -50,6 +50,18 @@ export interface ReportEventPayload {
   evidence: number
 }
 
+/** Payload of `industry-research/source`. */
+export interface SourceEventPayload {
+  /** Industry display name. */
+  industry: string
+  /** Registered source ref. */
+  ref: string
+  /** Provenance kind. */
+  kind: string
+  /** Origin URL or workspace path. */
+  origin: string
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Events {
     /**
@@ -76,5 +88,12 @@ declare module '@deepseek-ai/cordis' {
      * @param payload - the report summary (engine, directory, counts).
      */
     'industry-research/report'(payload: ReportEventPayload): void
+    /**
+     * An `industry_source` call registered a fetched page or workspace file in
+     * the source registry. Fire-and-forget observability.
+     * @mode emit
+     * @param payload - the registered source identity.
+     */
+    'industry-research/source'(payload: SourceEventPayload): void
   }
 }

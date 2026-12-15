@@ -21,6 +21,6 @@ describe('skills manifest', () => {
       timeout: 30_000,
     })
     expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0)
-    expect(result.stdout).toContain('2 skills carry valid frontmatter')
+    expect(result.stdout).toContain('both language editions carry valid frontmatter')
   })
 })

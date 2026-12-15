@@ -23,10 +23,12 @@ export function sourceKindLabel(kind: SourceKind | undefined): string {
   return kind === undefined ? '未标注' : KIND_LABELS[kind]
 }
 
-/** Find a registered source by ref first, then by registered origin (URL/path). */
+/** Find a registered source by ref first, then by registered origin (URL/path) or final URL. */
 export function findSource(sources: readonly SourceEntry[], sourceRef: string): SourceEntry | undefined {
   const ref = sourceRef.trim()
-  return sources.find(item => item.ref === ref) ?? sources.find(item => item.origin === ref)
+  return sources.find(item => item.ref === ref)
+    ?? sources.find(item => item.origin === ref)
+    ?? sources.find(item => item.finalUrl === ref)
 }
 
 /** The outcome of resolving one citation against the registry. */

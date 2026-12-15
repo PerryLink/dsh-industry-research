@@ -28,6 +28,7 @@ function run(bin, args) {
 // `lib/types` — the reverse order would let the clean delete the fresh types.
 run(binOf('tsdown', 'tsdown'), [])
 run(binOf('typescript', 'tsc'), ['-p', 'tsconfig.json'])
+run(binOf('tsdown', 'tsdown'), ['--config', 'tsdown.client.config.ts'])
 // TS 5.9 does not rewrite `.ts` specifiers in declaration emit; fix them so
 // NodeNext declaration consumers can resolve lib/types.
 run(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fix-dts.mjs'), [])

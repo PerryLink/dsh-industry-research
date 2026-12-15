@@ -19,7 +19,7 @@ export const READABLE_EXTENSIONS = new Set(['.md', '.txt', '.csv', '.tsv', '.jso
 
 /** One registered data-file source on a card. */
 export type CardSource = {
-  /** Absolute workspace path of the data file. */
+  /** Absolute workspace path of the data file (the converted file when an Office conversion ran). */
   path: string
   /** SHA-256 of the file content at scan time. */
   sha256: string
@@ -27,6 +27,10 @@ export type CardSource = {
   bytes: number
   /** Line count at scan time. */
   lines: number
+  /** Original Office file when this source is a converted text/CSV file. */
+  derivedFrom?: string
+  /** Conversion label, e.g. `docx->txt`. */
+  conversion?: string
 }
 
 /** One line carrying a digit — a citation anchor for every figure the model quotes. */
@@ -104,6 +108,8 @@ export type CompanyCard = {
   ticker?: string
   /** Sourced price/value data points; every value must carry `source` + `asOf`. */
   metrics?: CompanyValuePoint[]
+  /** Industries this card belongs to; absent means the card is unscoped and may appear in every industry report. */
+  industries?: string[]
 }
 
 /** The research-only disclaimer text shared by cards and reports. */
@@ -198,6 +204,7 @@ export function renderCardMarkdown(card: CompanyCard): string {
   if (card.status !== undefined) assertions.push(`上市状态：${card.status}（statusAsOf ${card.statusAsOf ?? ''}）`)
   if (card.ticker !== undefined) assertions.push(`代码/ticker：${card.ticker}`)
   if (assertions.length > 0) lines.push(...assertions.map(assertion => `> ${assertion}`))
+  if (card.industries !== undefined && card.industries.length > 0) lines.push(`> 所属行业：${card.industries.join('、')}`)
   lines.push(
     '',
     '## 业务结构',
@@ -233,7 +240,7 @@ export function renderCardMarkdown(card: CompanyCard): string {
   lines.push('', '## 风险点', '', '待补：由研究者基于来源材料归纳；不得凭空列举。', '', '## 来源清单', '')
   if (card.sources.length > 0) {
     for (const source of card.sources) {
-      lines.push(`- \`${source.path}\` — SHA-256 \`${source.sha256}\`，${source.bytes} 字节，${source.lines} 行`)
+      lines.push(`- \`${source.path}\` — SHA-256 \`${source.sha256}\`，${source.bytes} 字节，${source.lines} 行${source.derivedFrom !== undefined ? `（由 \`${source.derivedFrom}\` 经 ${source.conversion ?? 'conversion'} 转换）` : ''}`)
     }
   } else {
     lines.push('无用户提供的数据文件。')
@@ -332,6 +339,11 @@ export function validateCompanyCard(card: CompanyCard, now: Date, strictTicker: 
       problems.push(`${label} asOf ${JSON.stringify(metric.asOf)} is not a valid ISO-8601 date`)
     } else if (Date.parse(metric.asOf) > now.getTime()) {
       problems.push(`${label} asOf ${JSON.stringify(metric.asOf)} is in the future (now ${now.toISOString()})`)
+    }
+  }
+  if (card.industries !== undefined) {
+    if (!Array.isArray(card.industries) || card.industries.some(industry => typeof industry !== 'string' || industry.trim().length === 0)) {
+      problems.push(`company card "${card.name}" industries must be an array of non-empty strings`)
     }
   }
   return problems

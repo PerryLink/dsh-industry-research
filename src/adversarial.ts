@@ -81,9 +81,9 @@ export function adversarialCheck(draft: ReportDraft, artifacts: LoadedArtifacts,
 export function renderRedReviewNote(draft: ReportDraft, artifacts: LoadedArtifacts, evidenceIds: ReadonlySet<string>, generatedAt: string): string {
   const findings = adversarialCheck(draft, artifacts, evidenceIds)
   const lines = [
-    '# 红方对抗审阅笔记（魔鬼代言人）',
+    '# 红方对抗审阅笔记（确定性机器检查）',
     '',
-    `> 生成时间：${generatedAt}。本笔记由对抗性审阅 job 产出，仅供研究，不构成投资建议。`,
+    `> 生成时间：${generatedAt}。本笔记由确定性对抗检查 job 产出（不调用模型），仅供研究，不构成投资建议。`,
     '',
     findings.length > 0 ? `攻击点 ${findings.length} 项：` : '未发现可攻击点。',
   ]

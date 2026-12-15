@@ -15,6 +15,7 @@ export type WebSource = {
   readonly url: string
   readonly title?: string
   readonly snippet?: string
+  readonly summary?: string
   readonly publishedAt?: string
 }
 
@@ -29,7 +30,7 @@ export interface WebSearchOutcome {
 export interface WebFetchOutcome {
   readonly url: string
   readonly statusCode: number
-  readonly body: { readonly kind: string; readonly content: string }
+  readonly body: { readonly kind: 'html' | 'text'; readonly content: string }
   readonly truncated: boolean
 }
 

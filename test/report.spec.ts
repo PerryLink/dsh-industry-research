@@ -10,7 +10,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mountBase, mountEngine, mountJobs, mountPlugin, callTool, unmountBase, type BaseHarness } from './harness.ts'
+import { mountBase, mountEngine, mountFailingJobs, mountJobs, mountPlugin, callTool, unmountBase, type BaseHarness } from './harness.ts'
 import { autoDraft, validateDeliveryContract } from '../src/report.ts'
 import type { LoadedArtifacts, ReportDraft } from '../src/report.ts'
 import type { AssembleReportRequest } from '../src/engine-bridge.ts'
@@ -159,6 +159,44 @@ describe('industry_report builtin-fallback path', () => {
     expect(markdown).toContain('页面未抓取')
     const manifest = JSON.parse(await readFile(value.manifestPath!, 'utf8')) as { sources: Array<{ ref: string; kind: string; contentKind: string }> }
     expect(manifest.sources[0]).toEqual(expect.objectContaining({ ref: 'S1', kind: 'search-snippet', contentKind: 'snippet' }))
+  })
+})
+
+describe('industry_report company-card inclusion', () => {
+  it('includes card metrics as claims in the mechanical draft', async () => {
+    const base = await setup()
+    await seedIndustry(base)
+    const cardPath = join(base.workspace, 'industry-research', 'companies', '样例酒业', 'card.json')
+    const card = JSON.parse(await readFile(cardPath, 'utf8')) as Record<string, unknown>
+    card.metrics = [{ key: '营业收入', value: 120.5, unit: '亿元', asOf: '2025-12-31', source: 'S1' }]
+    await writeFile(cardPath, `${JSON.stringify(card, null, 2)}\n`, 'utf8')
+    const result = await callTool(base, 'industry_report', { industry: '示例' })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryReportValue
+    expect(value.claims).toBeGreaterThan(1)
+    const manifest = JSON.parse(await readFile(value.manifestPath!, 'utf8')) as { claims: Array<{ id: string; text: string }> }
+    const cardClaim = manifest.claims.find(claim => claim.id.startsWith('C-card-'))
+    expect(cardClaim?.text).toContain('营业收入')
+    expect(cardClaim?.text).toContain('120.5')
+  })
+
+  it('filters cards by industries unless companies is explicit', async () => {
+    const base = await setup()
+    await seedIndustry(base)
+    const otherDir = join(base.workspace, 'industry-research', 'companies', '其他公司')
+    await mkdir(otherDir, { recursive: true })
+    await writeFile(join(otherDir, 'card.json'), `${JSON.stringify({
+      name: '其他公司', slug: '其他公司', asOf: '2026-08-19T00:00:00.000Z', sources: [], outline: [], figureCandidates: [],
+      webSources: null, gaps: [], disclaimer: '仅供研究，不构成投资建议', industries: ['其他'],
+    }, null, 2)}\n`, 'utf8')
+    const filtered = await callTool(base, 'industry_report', { industry: '示例' })
+    const filteredValue = filtered.value as unknown as IndustryReportValue
+    expect(filteredValue.evidence).toBe(3)
+    const explicit = await callTool(base, 'industry_report', { industry: '示例', companies: ['其他公司'] })
+    const explicitValue = explicit.value as unknown as IndustryReportValue
+    expect(explicitValue.evidence).toBe(3)
+    const explicitManifest = JSON.parse(await readFile(explicitValue.manifestPath!, 'utf8')) as { evidence: Array<{ id: string }> }
+    expect(explicitManifest.evidence.some(item => item.id === 'E-company-其他公司')).toBe(true)
   })
 })
 
@@ -365,7 +403,7 @@ describe('industry_report red-team review', () => {
     expect(value.perspectives.mode).toBe('job')
     expect(jobs.started).toHaveLength(2)
     expect(jobs.started[0]?.label).toContain('对抗审阅')
-    expect(jobs.started[1]?.label).toContain('正反方辩论')
+    expect(jobs.started[1]?.label).toContain('正反方')
     await jobs.started[0]!.hooks.done
     const note = await readFile(join(base.workspace, 'industry-research', '示例', 'red-review-note.md'), 'utf8')
     expect(note).toContain('红方对抗审阅笔记')
@@ -373,5 +411,19 @@ describe('industry_report red-team review', () => {
     await jobs.started[1]!.hooks.done
     const perspectives = await readFile(join(base.workspace, 'industry-research', '示例', 'perspectives-note.md'), 'utf8')
     expect(perspectives).toContain('多视角正反方笔记')
+  })
+
+  it('still produces the report when the jobs registry has no controller', async () => {
+    const base = await setup()
+    await seedIndustry(base)
+    await mountFailingJobs(base)
+    const result = await callTool(base, 'industry_report', { industry: '示例' })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryReportValue
+    expect(value.engine).toBe('builtin-fallback')
+    expect(value.review.mode).toBe('skipped')
+    expect(value.perspectives.mode).toBe('skipped')
+    if (value.review.mode === 'skipped') expect(value.review.note).toContain('JOB_CONTROLLER_UNAVAILABLE')
+    expect(value.reportPath).not.toBeNull()
   })
 })

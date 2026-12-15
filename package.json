@@ -1,6 +1,6 @@
 {
   "name": "dsh-industry-research",
-  "description": "Industry and company research domain pack for DeepSeek Harness: methodology skills, an industry-chain structure model (industry_map), public-source policy/news tracking over ctx.web (industry_track), company scan cards (company_scan), and auditable research reports with an optional ctx.researchReport sealing bridge and a builtin Markdown fallback (industry_report). Research only — not investment advice.",
+  "description": "Industry and company research domain pack for DeepSeek Harness: methodology skills (zh/en), an industry-chain model (industry_map), public-source tracking with bounded snapshots and RSS/URL support (industry_track), explicit source registration (industry_source), company cards with optional Office conversion (company_scan), and auditable reports with an optional ctx.researchReport bridge and builtin Markdown fallback (industry_report). Includes Web tool cards, a read-only ctx.industryResearch service, and an optional research preset. Research only — not investment advice.",
   "author": "dsh-industry-research contributors",
   "repository": {
     "type": "git",
@@ -19,6 +19,9 @@
       "types": "./lib/types/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./client": {
+      "default": "./lib/client.js"
+    },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
@@ -26,7 +29,9 @@
     "lib",
     "src",
     "skills",
+    "skills-en",
     "cordis.patch.yml",
+    "presets",
     "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
@@ -39,11 +44,22 @@
     "locale/*.json",
     "icon.svg"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./lib/client.js"
+  ],
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
     }
   },
   "dshWorkshop": {
@@ -64,9 +80,9 @@
       "dispose": "supported"
     },
     "permissions": [
-      "files:read",
-      "files:write",
-      "network:fetch",
+      "fs:workspace-write",
+      "network:ctx-web-only",
+      "session:read",
       "native-code:none"
     ],
     "compatibility": {
@@ -80,14 +96,15 @@
         "0.2.2-rc.5",
         "0.2.3-alpha.4",
         "0.3.0-alpha.1",
-        "0.3.0-rc.1"
+        "0.3.0-rc.1",
+        "0.3.0-rc.2"
       ]
     },
     "capability": {
       "id": "industry-research",
       "kind": "tool",
-      "invocation": "mount the dsh-industry-research bundle row, then call industry_map / industry_track / company_scan / industry_report or load the industry-research-method / company-research-method skills",
-      "expected": "ctx.tools gains the four research tools, ctx.skills lists the two methodology skills, artifacts land under the configured industryRoot, and reports carry the research-only disclaimer with a source-traceability appendix"
+      "invocation": "mount the dsh-industry-research bundle row, then call industry_map / industry_track / industry_source / company_scan / industry_report, load the industry-research-method / company-research-method skills, use ctx.industryResearch, or run /industry-research; the optional dsh.client card renders the five tool results.",
+      "expected": "ctx.tools gains five research tools; ctx.skills lists two methodology skills (zh or en); artifacts include bounded snapshots, sources, and version coverage; reports carry the research-only disclaimer and source-traceability appendix; the Web client renders plugin-owned cards when loaded."
     },
     "evidence": {
       "install": null,
@@ -123,32 +140,34 @@
     "@deepseek-ai/cordis": "4.2.0",
     "@deepseek-ai/cordis-plugin-include": "1.2.0",
     "@deepseek-ai/cordis-plugin-loader": "1.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-sandbox": "0.3.0-rc.1",
-    "dsh-research-report": "0.3.10",
-    "@deepseek-ai/dsh-session": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-session-data": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-skill": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-skill-filesystem": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-user-approval": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-web": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-sandbox": "0.3.0-rc.2",
+    "dsh-research-report": "0.4.14",
+    "@deepseek-ai/dsh-session": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-data": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-skill": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-skill-filesystem": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-user-approval": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-web": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-util-values": "0.3.0-rc.2",
     "@deepseek-ai/schemastery": "3.20.0",
     "@types/node": "^22.19.0",
     "@vitest/coverage-v8": "^3.2.0",
     "oxlint": "0.18.1",
     "vitest": "^3.2.0",
-    "@deepseek-ai/dsh-attachment": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-attachment": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.2",
     "tsdown": "^0.22.14",
     "typescript": "^5.9.0",
-    "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.2",
+    "react": "^19.3.1"
   },
   "scripts": {
     "coverage": "vitest run --coverage",

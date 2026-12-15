@@ -12,7 +12,7 @@
 
 DeepSeek Harness के लिए उद्योग एवं कंपनी शोध डोमेन पैक: चार वर्कस्पेस-बद्ध टूल और दो कार्यप्रणाली स्किल, केवल सार्वजनिक स्रोत, केवल शोध-सहायता।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.2` (2026-12-15).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -100,9 +100,10 @@ README का hero अब **वास्तविक टूल-परिणा�
 
 - **`industry_map`** — उद्योग-श्रृंखला का नक्शा (`chain.json`) बनाता या अद्यतन करता है: upstream/midstream/downstream नोड, किनारे और मीट्रिक स्लॉट। `value` वाली मीट्रिक के साथ `sourceRef` अनिवार्य है; मान-रहित स्लॉट स्पष्ट अंतराल है। नोड का `status` दावा `statusAsOf` के साथ आता है, और वैकल्पिक `taxonomyCode` को अंतर्निहित राष्ट्रीय उद्योग वर्गीकरण तालिका से मेल खाना चाहिए। `renderSvg: true` पर स्तर-वार `chain.svg` नेटवर्क चित्र भी लिखता है, जिसमें फ़नल/हब अवरोध उभारे जाते हैं। `depth` web सहायता का पैमाना तय करता है। बीज नोट्स/फ़ाइलें और वैकल्पिक `ctx.web` सारांश उद्धरण-योग्य स्रोत (`S1`, `S2`, …) के रूप में दर्ज होते हैं।
 - **`industry_track`** — आधिकारिक `ctx.web` सीम से सार्वजनिक-स्रोत नीति/समाचार ट्रैकिंग: विषय-वार खोज, होस्ट श्वेत/काली सूची, `since` फ़िल्टर, बजट-बद्ध स्नैपशॉट फ़ेच (SHA-256 provenance हैश), और `timeline.jsonl` में अपेंड + डीडुप्लिकेशन (सीमा सहित)। प्रविष्टियाँ मान्य `evidenceCategory` ले सकती हैं; `depth` स्रोत-संख्या का पैमाना तय करता है। web क्षमता उपलब्ध न हो तो ज़ोर से विफल होता है।
-- **`company_scan`** — वर्कस्पेस डेटा फ़ाइलों से कंपनी कार्ड (`card.json` + `card.md`): SHA-256 हैश, Markdown रूपरेखा और संख्या-उम्मीदवार पंक्तियाँ (हर संख्या फ़ाइल और पंक्ति उद्धृत करे), साथ में वैकल्पिक `ctx.web` उद्धरण पूरक। कार्ड में लिस्टिंग `status` (साथ `statusAsOf`), प्रारूप-जाँचा `ticker` और स्रोत-सहित मूल्य/मूल्यांकन `metrics` (प्रत्येक `source` + `asOf` के साथ) होते हैं। बैच मोड (`companies`) एक खराब कंपनी को अलग रखता है, पूरा बैच नहीं रुकता; `depth` web पूरक का पैमाना तय करता है। v1 में केवल टेक्स्ट प्रारूप (PDF नहीं)।
+- **`company_scan`** — वर्कस्पेस डेटा फ़ाइलों से कंपनी कार्ड (`card.json` + `card.md`): SHA-256 हैश, Markdown रूपरेखा और संख्या-उम्मीदवार पंक्तियाँ (हर संख्या फ़ाइल और पंक्ति उद्धृत करे), साथ में वैकल्पिक `ctx.web` उद्धरण पूरक। कार्ड में लिस्टिंग `status` (साथ `statusAsOf`), प्रारूप-जाँचा `ticker` और स्रोत-सहित मूल्य/मूल्यांकन `metrics` (प्रत्येक `source` + `asOf` के साथ) होते हैं। बैच मोड (`companies`) एक खराब कंपनी को अलग रखता है, पूरा बैच नहीं रुकता; `depth` web पूरक का पैमाना तय करता है। `ctx.officeKit` के साथ Word/Excel पहले टेक्स्ट/CSV में बदलते हैं; PDF पार्स नहीं होता।
 - **`industry_report`** — नक्शा + टाइमलाइन + कार्ड से एक जाँचने योग्य रिपोर्ट। उत्पादन से पहले एक नियतात्मक डिलीवरी-अनुबंध ब्लॉक, status/मूल्य दावे और प्लेसहोल्डर अवशेष जाँचता है (विफल हो तो ज़ोर से, आधी बनी रिपोर्ट कभी नहीं)। टाइमलाइन प्रविष्टियाँ `evidenceCategory` से समूहित होती हैं। एक नियतात्मक bull/bear संश्लेषण स्रोत-सहित तिथि-युक्त मानों को घोषित अंतरालों और डेटा-गुणवत्ता निष्कर्षों के सामने रखता है, रिपोर्ट के बहु-दृष्टिकोण अनुभाग में अंतर्निहित होता है, और subagent job के रूप में `perspectives-note.md` संस्करण-लेजर में लिखवाता है। `ctx.researchReport` इंजन माउंट हो तो साक्ष्य/अनुभाग/claims उसके `assemble` से सील होते हैं और प्रति-claim निर्णय लौटते हैं; न हो तो अंतर्निहित फ़ॉलबैक संस्करणित `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json` लिखता है, जिसमें SHA-256 स्रोत-अनुरेखण तालिका होती है और `engine: 'builtin-fallback'` ईमानदारी से अंकित होता है।
 - **आर्टिफ़ैक्ट संस्करण लेजर** — `industry_map` / `company_scan` / `industry_report` हर लेखन पर `versions.jsonl` में प्रविष्टि जोड़ते हैं (रूट-सापेक्ष पथ + SHA-256 + समय-चिह्न + परिवर्तन प्रकार); पढ़ते समय हैश सत्यापित होता है और बेमेल पर ज़ोर से विफलता होती है।
+- **`industry_source`, Web कार्ड और सेवा** — `industry_source` URL या फ़ाइल को `S<n>` स्रोत के रूप में सीमित स्नैपशॉट के साथ पंजीकृत करता है; Web क्लाइंट अपने कार्ड दिखाता है; `ctx.industryResearch` और `/industry-research` read-only सतह देते हैं। स्किल `skills/` (zh) और `skills-en/` (en) में हैं।
 - **दो कार्यप्रणाली स्किल** — `industry-research-method` (श्रृंखला विभाजन, आपूर्ति/माँग ढाँचा, स्रोत अनुशासन, अंतराल-घोषणा अनुशासन) और `company-research-method` (कंपनी ढाँचा, सार्वजनिक-स्रोत सूची, अनुपालन भाषा)।
 - **टाइप्ड Cordis इवेंट** — हर पुष्ट आर्टिफ़ैक्ट के बाद `industry-research/map`, `industry-research/track`, `industry-research/report` उत्सर्जित होते हैं।
 
@@ -114,13 +115,17 @@ README का hero अब **वास्तविक टूल-परिणा�
 
 `chain` के साथ: सत्यापन (लटकते किनारे, स्रोत-रहित मान, अवैध tier, डुप्लिकेट id, status/statusAsOf, अज्ञात `taxonomyCode` — पूरी समस्या-सूची के साथ ज़ोर से विफलता) और `chain.json` लिखना, फिर स्पष्ट अंतराल स्लॉट और अवरोध नोड सूचीबद्ध करना। `chain` के बिना: वर्तमान नक्शा, पंजीकृत स्रोत और वैकल्पिक `ctx.web` श्रृंखला-संरचना सारांश लौटाता है ताकि मॉडल पुनरावृत्ति कर सके। `renderSvg: true` पर नियतात्मक `chain.svg` भी लिखता है। `depth` (quick/standard/comprehensive) web सहायता का पैमाना तय करता है। पिछले `research-state.json` की तुलना में `delta` सारांश लौटाता है। `industry-research/map` उत्सर्जित करता है।
 
-#### `industry_track({ industry, topics?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
 
 `ctx.web` से हर विषय खोजता है, श्वेत/काली सूची और `since` से फ़िल्टर करता है, कॉल बजट के भीतर पेज स्नैपशॉट (SHA-256) लेता है और `timeline.jsonl` में मिलाता है (सामान्यीकृत URL से डीडुप, सीमा सहित)। `depth` स्रोत/फ़ेच बजट का पैमाना तय करता है; `evidenceCategory` हर जोड़ी गई प्रविष्टि को लेबल करता है और छह-श्रेणी enum के विरुद्ध सत्यापित होता है। जिन स्रोतों का स्नैपशॉट विफल रहा वे केवल-उद्धरण प्रविष्टि के रूप में `note` में कारण के साथ रहते हैं। पिछले `research-state.json` की तुलना में `delta` सारांश लौटाता है। `ctx.web` अनमाउंटेड या `offline: true` हो तो अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है। `industry-research/track` उत्सर्जित करता है।
 
-#### `company_scan({ name | companies, dataFiles?, web?, status?, statusAsOf?, ticker?, metrics?, depth?, parallel? })`
+#### `industry_source({ industry, url? | file?, title? })`
 
-वर्कस्पेस डेटा फ़ाइलें पढ़ता है (`.md/.txt/.csv/.tsv/.json`; v1 PDF नहीं पढ़ता), हैश करता है, Markdown रूपरेखा और संख्या-उम्मीदवार पंक्तियाँ निकालता है, वैकल्पिक रूप से `ctx.web` उद्धरण जोड़ता है और कार्ड लिखता है। `status` के लिए भविष्य-रहित `statusAsOf` आवश्यक है; `ticker` को अंतर्निहित प्रारूप से मेल खाना चाहिए जब तक `scan.strictTicker: false` न हो; हर `metrics` मान के साथ `source` + `asOf` अनिवार्य है। `companies` (बैच) एक खराब कंपनी को अलग रखता है, बैच नहीं रुकता; `parallel: true` और `ctx.jobs` माउंट हो तो हर कंपनी अलग job में जाती है (नहीं तो क्रमिक मार्ग पर लौटता है और परिणाम के `mode` में बताता है)। अस्वीकृत फ़ाइलें कारण सहित लौटती हैं; कार्ड जो स्थापित नहीं कर सकता वह स्पष्ट अंतराल है।
+ठीक एक URL या वर्कस्पेस फ़ाइल को `sources.json` में पंजीकृत करता है और `S<n>` संदर्भ तथा SHA-256/बाइट्स देता है। URL `ctx.web` से फ़ेच होकर सीमित स्नैपशॉट (`fetched-page`) के रूप में सहेजा जाता है; फ़ाइल `workspace-file` बनती है। ट्रंकेटेड या सीमा-से-अधिक मुख्य भाग ईमानदारी से दर्ज होते हैं। URL के लिए `ctx.web` गायब/ऑफ़लाइन होने पर ज़ोर से विफल होता है। `industry-research/source` इवेंट भेजता है।
+
+#### `company_scan({ name | companies, dataFiles?, web?, status?, statusAsOf?, ticker?, industries?, metrics?, depth?, parallel? })`
+
+वर्कस्पेस डेटा फ़ाइलें पढ़ता है (`.md/.txt/.csv/.tsv/.json`; `ctx.officeKit` के साथ Word/Excel भी; PDF पार्स नहीं होता), हैश करता है, Markdown रूपरेखा और संख्या-उम्मीदवार पंक्तियाँ निकालता है, वैकल्पिक रूप से `ctx.web` उद्धरण जोड़ता है और कार्ड लिखता है। `status` के लिए भविष्य-रहित `statusAsOf` आवश्यक है; `ticker` को अंतर्निहित प्रारूप से मेल खाना चाहिए जब तक `scan.strictTicker: false` न हो; हर `metrics` मान के साथ `source` + `asOf` अनिवार्य है। `companies` (बैच) एक खराब कंपनी को अलग रखता है, बैच नहीं रुकता; `parallel: true` और `ctx.jobs` माउंट हो तो हर कंपनी अलग job में जाती है (नहीं तो क्रमिक मार्ग पर लौटता है और परिणाम के `mode` में बताता है)। अस्वीकृत फ़ाइलें कारण सहित लौटती हैं; कार्ड जो स्थापित नहीं कर सकता वह स्पष्ट अंतराल है।
 
 #### `industry_report({ industry, sections?, companies?, draft? })`
 
@@ -206,9 +211,10 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `sourceBlocklist` | `[]` | ट्रैक किए गए स्रोतों की होस्ट कालीसूची (श्वेतसूची पर भारी)। |
 | `offline` | `false` | ऑफ़लाइन मोड: `ctx.web` को कभी नहीं छूता; केवल स्थानीय वर्कस्पेस डेटा। |
 | `skillsDir` | _(सेट नहीं)_ | स्पष्ट skills रूट ओवरराइड; डिफ़ॉल्ट पैकेज्ड `skills/`। |
+| `skillsLocale` | `zh` | पैकेज्ड स्किल भाषा: `zh` या `en`। |
 
 <details>
-<summary>पूर्ण कॉन्फ़िगरेशन तालिका (13 कुंजियाँ)</summary>
+<summary>पूर्ण कॉन्फ़िगरेशन तालिका (16 कुंजियाँ)</summary>
 
 | कुंजी | डिफ़ॉल्ट | अर्थ |
 |---|---|---|
@@ -220,8 +226,11 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `sourceBlocklist` | `[]` | ट्रैक किए गए स्रोतों की होस्ट कालीसूची (श्वेतसूची पर भारी)। |
 | `offline` | `false` | ऑफ़लाइन मोड: `ctx.web` को कभी नहीं छूता; केवल स्थानीय वर्कस्पेस डेटा। |
 | `skillsDir` | _(सेट नहीं)_ | स्पष्ट skills रूट ओवरराइड; डिफ़ॉल्ट पैकेज्ड `skills/`। |
+| `skillsLocale` | `zh` | पैकेज्ड स्किल भाषा: `zh` या `en`। |
 | `track.maxResultsPerTopic` | `10` | प्रति विषय `web_search` maxResults। |
 | `track.maxFetchesPerCall` | `10` | प्रति `industry_track` कॉल स्नैपशॉट-फ़ेच बजट। |
+| `track.storeSnapshots` | `true` | फ़ेच किए गए पृष्ठों का मुख्य भाग सीमित स्नैपशॉट के रूप में सहेजें। |
+| `track.maxSnapshotBytes` | `1000000` | प्रति स्नैपशॉट अधिकतम बाइट्स; अधिक होने पर केवल हैश रखा जाता है। |
 | `scan.maxFileBytes` | `1048576` | कंपनी डेटा फ़ाइल के लिए प्रति-फ़ाइल पठन सीमा (बाइट)। |
 | `scan.maxFigureCandidates` | `100` | प्रति कंपनी स्कैन संख्या-उम्मीदवार पंक्ति बजट। |
 | `scan.strictTicker` | `true` | कंपनी कार्ड ticker को अंतर्निहित प्रारूप से मेल खाना चाहिए (A-share 6 अंक, US 1–5 अक्षर, HK 1–5 अंक); `false` प्रारूप जाँच से छूट। |
@@ -255,14 +264,14 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 <details>
 <summary>`ctx.web` या `ctx.researchReport` न हो तो क्या होगा? चुपचाप विफल?</summary>
 
-कभी चुपचाप नहीं। `ctx.web` के बिना `industry_track` अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है; `ctx.researchReport` के बिना `industry_report` अंतर्निहित फ़ॉलबैक लेता है और संस्करणित `report.md` + `manifest.json` लिखता है, ईमानदारी से `engine: 'builtin-fallback'` अंकित और claims `unverified` चिह्नित। `ctx.jobs` के बिना `parallel: true` क्रमिक हो जाता है और red-team समीक्षा तथा bull/bear बहस `skipped(jobs unavailable)` के रूप में सूचित होती हैं।
+कभी चुपचाप नहीं। `ctx.web` के बिना `industry_track` अनुपलब्ध क्षमता का नाम लेकर ज़ोर से विफल होता है; `ctx.researchReport` के बिना `industry_report` अंतर्निहित फ़ॉलबैक लेता है और संस्करणित `report.md` + `manifest.json` लिखता है, ईमानदारी से `engine: 'builtin-fallback'` अंकित और claims `unverified` चिह्नित। `ctx.jobs` वैकल्पिक है: रजिस्ट्री या controller के अभाव में `parallel: true` क्रमिक हो जाता है और नियतात्मक समीक्षा/परिप्रेक्षा नोट्स कारण सहित `skipped` रहते हैं।
 
 </details>
 
 <details>
 <summary>क्या यह अन्य प्लगइनों से टकराता है?</summary>
 
-नहीं। यह केवल `skills` और `tools` इंजेक्ट करता है; कोई waterfall listener, कमांड, क्लाइंट slot या `webServer` रूट पंजीकृत नहीं करता, और `ctx.web` / `ctx.researchReport` / `ctx.jobs` को इंजेक्ट करने के बजाय निष्पादन समय पर `ctx.get(...)` से खोजता है, इसलिए किसी सहोदर के न होने पर प्लगइन ट्री PENDING में नहीं अटकता। प्रमाण «अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी» में बिंदुवार है।
+नहीं। यह केवल `skills` और `tools` इंजेक्ट करता है; वैकल्पिक सेवाएँ (`ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, `ctx.commands`) उपयोग-स्थल पर पढ़ी जाती हैं (कमांड `ctx.inject` से), इसलिए किसी सहोदर के न होने पर ट्री PENDING में नहीं अटकता। Web क्लाइंट में यह अपने पाँच टूल नामों के लिए keyed view और एक locale namespace पंजीकृत करता है; कोई waterfall listener या `webServer` रूट नहीं।
 
 </details>
 
@@ -276,7 +285,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 <details>
 <summary>क्या PDF सीधे पढ़ सकता है?</summary>
 
-नहीं। v1 केवल टेक्स्ट प्रारूप पढ़ता है (`.md/.txt/.csv/.tsv/.json`) और PDF नहीं पार्स करता। पहले PDF को टेक्स्ट या Markdown में बदलें, फिर `dataFiles` के रूप में दें।
+नहीं। यह टेक्स्ट प्रारूप (`.md/.txt/.csv/.tsv/.json`) पढ़ता है और `ctx.officeKit` के साथ `.doc/.docx/.xls/.xlsx/.odt/.ods` को पहले टेक्स्ट/CSV में बदलता है। PDF पार्स नहीं होता; पहले उसे टेक्स्ट/CSV में बदलें।
 
 </details>
 
@@ -291,20 +300,21 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 ## ज्ञात सीमाएँ
 
 - **Cordis इवेंट, सत्र-लॉग इवेंट नहीं** — `industry-research/*` इवेंट टाइप्ड Cordis observability इवेंट हैं और सत्र लॉग में कभी नहीं जोड़े जाते; टिकाऊ रिकॉर्ड वर्कस्पेस आर्टिफ़ैक्ट ही हैं, और मॉडल-दृश्य टूल परिणाम टिकाऊ `tool/result` सत्र इवेंट से जाते हैं।
-- **`ctx.attachment` में लेखन नहीं** — rc2 attachment सीम केवल चित्र (PNG/JPEG/WebP/GIF) स्वीकारती है; इसलिए Markdown रिपोर्ट संस्करणित वर्कस्पेस फ़ाइलें रहती हैं, टूल परिणाम में निरपेक्ष पथ से उद्धृत।
-- **v1 केवल टेक्स्ट प्रारूप पढ़ता है** — PDF पार्सिंग नहीं; उपयोगकर्ता से पहले PDF को टेक्स्ट/Markdown में बदलने को कहें।
-- **चीनी-संस्करण स्किल** — पैकेज्ड कार्यप्रणाली स्किल चीनी में हैं; अंग्रेज़ी संस्करण भविष्य का कार्य है।
-- **फ़ोरग्राउंड टूल** — `industry_track` `track.maxFetchesPerCall` और `fetchTimeoutMs` से सीमित होकर फ़ोरग्राउंड में चलता है; बैकग्राउंड-जॉब मोड भविष्य का कार्य है।
-- **स्वतः-ड्राफ़्ट यांत्रिक है** — यह आर्टिफ़ैक्ट सारांशित करता है और स्रोत-सहित डेटा बिंदुओं को claims बनाता है; कथा-गुणवत्ता मॉडल द्वारा लिखे `draft` से आती है।
+- **रिपोर्ट वर्कस्पेस फ़ाइलें ही रहती हैं** — 0.3 attachment स्टोर सामान्य फ़ाइलें स्वीकारता है, पर रिपोर्ट डिलीवरी पथ-संदर्भित संस्करणित वर्कस्पेस फ़ाइलें ही रहती है; Web कार्ड उन्हें खोल सकता है।
+- **PDF पार्स नहीं होता** — Word/Excel के लिए `ctx.officeKit` चाहिए; PDF पहले टेक्स्ट/CSV में बदलें।
+- **टूल विवरण और रिपोर्ट का स्थिर टेक्स्ट चीनी में** — दोनों स्किल संस्करण और Web कार्ड स्थानीयकृत हैं, पर ये स्ट्रिंग अभी चीनी में हैं।
+- **इंजन provenance** — `dsh-research-report` इनलाइन वर्कस्पेस साक्ष्य को `originUnverified` चिह्नित करता है (बाइट्स अपरिवर्तनीय, पर origin कॉलर का दावा है); रिपोर्ट परिणाम यह नोट रखता है।
+- **`industry_track` फ़ोरग्राउंड में** — `track.maxFetchesPerCall` और `fetchTimeoutMs` से सीमित; बैकग्राउंड मोड भविष्य का कार्य है।
+- **स्वतः-ड्राफ़्ट यांत्रिक है** — यह स्रोत-सहित चेन/कार्ड मानों और हाल की टाइमलाइन प्रविष्टियों को claims बनाता है; कथा-गुणवत्ता मॉडल द्वारा लिखे `draft` से आती है।
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
 
 यह प्लगइन केवल सार्वजनिक सीमों का उपभोग करता है और किसी साझा संसाधन पर कब्ज़ा नहीं करता:
 
-- **केवल दो सेवाएँ इंजेक्ट** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport` और `ctx.jobs` सभी निष्पादन-समय `ctx.get(...)` संरचनात्मक खोजें हैं (आकार-गार्ड सहित), इसलिए किसी के न होने पर प्लगइन PENDING में नहीं रहता।
+- **केवल दो सेवाएँ इंजेक्ट** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport`, `ctx.jobs` और `ctx.officeKit` निष्पादन-समय `ctx.get(...)` खोजें हैं; `ctx.commands` `ctx.inject` से जुड़ता है, इसलिए किसी के न होने पर प्लगइन PENDING में नहीं रहता।
 - **कोई listener नहीं** — कोई waterfall listener नहीं और `agent/pre-step` या `tools/post-execute` जैसे साझा इवेंट की कोई सदस्यता नहीं, इसलिए किसी अन्य प्लगइन को शॉर्ट-सर्किट या भूखा करने का अवसर ही नहीं।
-- **साझा नामों पर कब्ज़ा नहीं** — कोई कमांड, क्लाइंट slot या `webServer` उपसर्ग पंजीकृत नहीं; चारों टूल नाम (`industry_map`, `industry_track`, `company_scan`, `industry_report`) नेमस्पेस-युक्त हैं और कोई नंगा नाम नहीं लेते।
-- **स्किल समर्पित provider से** — `industry-research` नाम और `includeDefaultRoots: false` के साथ माउंट होता है, इसलिए वैश्विक skills रूट न लेता है न बदलता है; अवैध `skillsDir` लोड पर ज़ोर से विफल होता है।
+- **साझा नामों पर कब्ज़ा नहीं** — यह अपने पाँच टूल नाम, `tool.call.toolview` में keyed view, एक `industry-research` locale namespace, वैकल्पिक `/industry-research` कमांड और read-only `ctx.industryResearch` सेवा पंजीकृत करता है; कोई नंगा नाम या मौजूदा पंक्ति नहीं लेता।
+- **स्किल समर्पित provider से** — `industry-research` नाम और `includeDefaultRoots: false` के साथ `skills/` या `skills-en/` चुनता है; वैश्विक skills रूट न लेता है न बदलता है; अवैध `skillsDir` लोड पर ज़ोर से विफल होता है।
 - **patch केवल स्वयं को insert करता है** — bundle patch अपनी ही पंक्ति डालता है और किसी अंतर्निहित पंक्ति का `config` कभी नहीं लिखता।
 - **`dsh-research-report` के साथ अनुबंध टाइप-पक्ष पर** — `AssembleReportRequest` आदि type-only devDependency के रूप में आते हैं और build में मिट जाते हैं; रनटाइम पर केवल `ctx.get('researchReport')` खोजा जाता है, और उसके बिना अंतर्निहित फ़ॉलबैक चलता है — सील्ड परिणाम कभी गढ़े नहीं जाते।
 - **`dsh-base` के साथ** — `ctx.web` base bundle द्वारा संयोजित होता है; अनुपस्थित हो तो `industry_track` माउंट-मार्गदर्शन के साथ ज़ोर से विफल होता है।
@@ -318,11 +328,11 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 
 | आयाम | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12 को सत्यापित); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer श्रेणियाँ `package.json` में हैं। |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2` (2026-12-15 को सत्यापित); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer श्रेणियाँ `package.json` में हैं। |
 | Node | `^24.22.3 \|\| >=26.13.1`, केवल ESM (`"type": "module"`). |
 | Peer निर्भरताएँ | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`, और `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer रेंज `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; सभी आधिकारिक `dsh-base` bundle द्वारा संयोजित)। |
-| प्लेटफ़ॉर्म | जहाँ DSH चले; टूल शुद्ध host-side TypeScript हैं, कोई ब्राउज़र-आधा नहीं। |
-| वैकल्पिक क्षमताएँ | निष्पादन समय पर खोजी जाती हैं (कभी इंजेक्ट नहीं): `ctx.web` (सार्वजनिक-स्रोत पुनर्प्राप्ति — `dsh-base` द्वारा संयोजित) और `ctx.researchReport` (सहोदर `dsh-research-report` का सीलिंग इंजन)। |
+| प्लेटफ़ॉर्म | जहाँ DSH चले; host TypeScript है और वैकल्पिक Web भाग lazy-CJS कार्ड bundle है। |
+| वैकल्पिक क्षमताएँ | निष्पादन समय पर खोजी जाती हैं: `ctx.web`, `ctx.researchReport` (सहोदर सीलिंग इंजन), `ctx.jobs` (jobs के लिए controller), `ctx.officeKit` (Word/Excel) और `ctx.commands` (`ctx.inject` से जुड़ा)। |
 
 ## इकोसिस्टम और गुणवत्ता
 
@@ -351,8 +361,8 @@ pnpm run pack:check
 
 | पथ | सामग्री |
 |---|---|
-| `src/` | फ़ंक्शन-प्लगइन प्रवेश (`index.ts`), `config.ts`, चारों टूल और शुद्ध डेटा मॉडल |
-| `skills/` | दो चीनी-संस्करण कार्यप्रणाली स्किल (`SKILL.md` बंडल) |
+| `src/` | फ़ंक्शन-प्लगइन प्रवेश (`index.ts`), `config.ts`, पाँचों टूल और शुद्ध डेटा मॉडल |
+| `skills/`, `skills-en/` | दो चीनी और अंग्रेज़ी संस्करण कार्यप्रणाली स्किल (`SKILL.md` बंडल) |
 | `cordis.patch.yml` | bundle पंक्ति घोषणा, हर कुंजी पर इनलाइन टिप्पणी |
 | `test/` | vitest सूट (वास्तविक Context / ToolRuntime / SkillRegistry / WebRuntime) |
 | `fixtures/` | baijiu शिक्षण fixtures (काल्पनिक, स्पष्ट रूप से चिह्नित) |

@@ -17,7 +17,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CompanyScanBatchValue } from '../src/tools/company.ts'
-import { callTool, mountBase, mountJobs, mountPlugin, unmountBase, type BaseHarness } from './harness.ts'
+import { callTool, mountBase, mountFailingJobs, mountJobs, mountPlugin, unmountBase, type BaseHarness } from './harness.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -82,5 +82,18 @@ describe('company_scan degraded marker', () => {
     expect(value.degraded).toBeUndefined()
     expect('degraded' in value).toBe(false)
     expect(jobs.started).toHaveLength(2)
+  })
+
+  it('falls back to sequential when the jobs service exists but no controller serves the agent', async () => {
+    const base = await setupWithoutJobs()
+    await mountFailingJobs(base)
+    const result = await callTool(base, 'company_scan', { companies: TWO, parallel: true })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as CompanyScanBatchValue
+    expect(value.mode).toBe('sequential')
+    expect(value.degraded?.capability).toBe('ctx.jobs')
+    expect(value.degraded?.reason).toContain('JOB_CONTROLLER_UNAVAILABLE')
+    expect(value.results).toHaveLength(2)
+    expect(value.failures).toHaveLength(0)
   })
 })

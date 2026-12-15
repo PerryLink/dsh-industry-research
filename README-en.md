@@ -12,7 +12,7 @@ Current version `0.3.35`.
 
 An industry and company research domain pack for DeepSeek Harness: four workspace-bound tools plus two methodology skills, public sources only, research support only.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.2` (2026-12-15).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -92,13 +92,17 @@ Every PerryLink plugin is browsable in the DSH Desktop built-in market: **Market
 
 ## Core capabilities
 
+- **`industry_source`** — register one explicit URL (fetched through `ctx.web` and stored as a bounded content-addressed snapshot) or workspace file in `sources.json`, returning a stable `S<n>` ref for `sourceRef` / `metrics.source`. The `fetched-page` provenance kind is live here.
 - **`industry_map`** — build or update an industry chain map (`chain.json`): upstream/midstream/downstream nodes, edges, and metric slots. A metric with a `value` must carry a `sourceRef`; a value-less slot is an explicit gap. Node `status` assertions carry a `statusAsOf`, and an optional `taxonomyCode` must hit the built-in national economy industry classification table. With `renderSvg: true` it also writes a deterministic, tier-layered `chain.svg` network diagram with funnel/hub bottleneck highlighting. A `depth` argument scales the web assist. Seed notes/files and an optional `ctx.web` digest are registered as citable sources (`S1`, `S2`, …).
-- **`industry_track`** — public-source policy/news tracking over the official `ctx.web` seam: per-topic search, host allow/block lists, `since` filtering, bounded snapshot fetches with SHA-256 provenance hashes, and append + dedupe into `timeline.jsonl` with a retention cap. Entries may carry a validated `evidenceCategory`; a `depth` argument scales source counts. Fails loud when the web capability is unreachable.
-- **`company_scan`** — company cards (`card.json` + `card.md`) from your workspace data files (SHA-256-hashed, with Markdown outlines and figure-candidate lines so every number cites a file and a line), plus an optional `ctx.web` citation complement. Cards carry a listing `status` (with `statusAsOf`), a format-checked `ticker`, and sourced price/value `metrics` (each with `source` + `asOf`). Batch mode (`companies`) isolates one bad company without aborting the batch; `depth` scales the web complement. Text formats only in v1 (no PDF).
-- **`industry_report`** — one auditable report from the map + timeline + cards. Before producing, a deterministic delivery contract checks blocks, status/price assertions, and placeholder residue (fail loud, no half-assembled report). Timeline entries are grouped by `evidenceCategory`. A deterministic bull/bear synthesis lists sourced, dated values against declared gaps and data-quality findings, is embedded as the report's multi-perspective section, and is forked as a subagent job writing `perspectives-note.md` into the version ledger. With a mounted `ctx.researchReport` engine the evidence/sections/claims are sealed by its `assemble` and per-claim verdicts come back; without one, the builtin fallback writes versioned `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json` with a SHA-256 source-traceability table and honestly labels `engine: 'builtin-fallback'`.
-- **Artifact version ledger** — `industry_map` / `company_scan` / `industry_report` append to `versions.jsonl` (root-relative path + SHA-256 + timestamp + change type) on every artifact write; reads verify the hash and fail loud on mismatch.
-- **Two methodology skills** — `industry-research-method` (chain decomposition, supply/demand framework, sourcing discipline, gap-declaration discipline) and `company-research-method` (company framework, public-source list, compliance wording).
-- **Typed Cordis events** — `industry-research/map`, `industry-research/track`, `industry-research/report` emitted after each committed artifact.
+- **`industry_track`** — public-source policy/news tracking over the official `ctx.web` seam: per-topic search, explicit `urls`, RSS/Atom `feeds`, host allow/block lists, `since` filtering, bounded snapshot fetches with SHA-256 hashes and stored snapshots, and an append/versioned merge into `timeline.jsonl` with a retention cap. Same-URL content changes append a new version; a fetch that cannot produce a snapshot never supersedes existing evidence. Entries may carry a validated `evidenceCategory`; `depth` scales budgets. Fails loud when the web capability is unreachable.
+- **`company_scan`** — company cards (`card.json` + `card.md`) from your workspace data files (SHA-256-hashed, with Markdown outlines and figure-candidate lines so every number cites a file and a line), plus an optional `ctx.web` citation complement. Cards carry a listing `status` (with `statusAsOf`), a format-checked `ticker`, optional `industries` labels, and sourced price/value `metrics` (each with `source` + `asOf`). Batch mode (`companies`) isolates one bad company without aborting the batch; `depth` scales the web complement. With `ctx.officeKit`, `.doc/.docx/.xls/.xlsx/.odt/.ods` are converted to text/CSV first; PDF is still not text-parsed.
+- **`industry_report`** — one auditable report from the map + timeline + cards. Before producing, a deterministic delivery contract checks blocks, status/price assertions, and placeholder residue (fail loud, no half-assembled report). Timeline entries are grouped by `evidenceCategory`. A deterministic bull/bear synthesis lists sourced, dated values against declared gaps and data-quality findings, is embedded as the report's multi-perspective section, and is written into `perspectives-note.md` by a deterministic note job into the version ledger. With a mounted `ctx.researchReport` engine the evidence/sections/claims are sealed by its `assemble` and per-claim verdicts come back; without one, the builtin fallback writes versioned `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json` with a SHA-256 source-traceability table and honestly labels `engine: 'builtin-fallback'`.
+- **Artifact version ledger** — `industry_map` / `industry_track` / `industry_source` / `company_scan` / `industry_report` append to `versions.jsonl` (root-relative path + SHA-256 + timestamp + change type); this includes `timeline.jsonl`, `sources.json`, seed notes, snapshots, cards, and reports. Reads verify the hash and fail loud on mismatch.
+- **Two methodology skills, two editions** — `industry-research-method` and `company-research-method` ship in Chinese (`skills/`) and English (`skills-en/`); `skillsLocale` selects the packaged edition (an explicit `skillsDir` still overrides both).
+- **Typed Cordis events** — `industry-research/map`, `industry-research/track`, `industry-research/source`, `industry-research/report` emitted after each committed artifact.
+- **Web tool cards** — when the Web client loads the package's `dsh.client` face, the five tools render custom cards (map graph, timeline, company metrics, report verdicts, source snapshot) from durable `presentationMeta`.
+- **Optional research preset** — `presets/industry-research.patch.yml` is an opt-in patch that disables the host row and mounts the pack inside a dedicated Agent preset; it is not applied by default.
+- **Read-only service and command** — `ctx.industryResearch` exposes `listIndustries` and `readArtifacts`; `/industry-research [filter]` lists artifacts and gaps when the command service is present.
 
 Both methodology skills load on demand through the standard `skill` tool (`load the industry-research-method skill`).
 
@@ -108,17 +112,21 @@ Both methodology skills load on demand through the standard `skill` tool (`load 
 
 Called with `chain`: validates (dangling edges, unsourced values, illegal tiers, duplicate ids, status/statusAsOf, unknown `taxonomyCode` — loud failure with the full issue list) and persists `chain.json`, then lists the explicit gap slots and bottleneck nodes. Called without `chain`: returns the current map, the registered sources, and an optional `ctx.web` chain-structure digest so the model can iterate. With `renderSvg: true` it also writes a deterministic `chain.svg`. `depth` (quick/standard/comprehensive) scales the web assist. Returns a `delta` summary vs the previous `research-state.json`. Emits `industry-research/map`.
 
-#### `industry_track({ industry, topics?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
 
-Searches each topic through `ctx.web`, filters by the allow/block lists and `since`, fetches page snapshots (SHA-256) within the call budget, and merges into `timeline.jsonl` (dedupe by normalized URL, capped). `depth` scales the source/fetch budget; `evidenceCategory` labels every appended entry and is validated against the six-category enum. Sources whose snapshot failed are kept as citation-only entries with the reason in `note`. Returns a `delta` summary vs the previous `research-state.json`. Fails loud naming the missing capability when `ctx.web` is unmounted or `offline: true`. Emits `industry-research/track`.
+Searches each topic through `ctx.web` (unless `topics: []`), adds explicit `urls`, parses RSS/Atom `feeds`, filters by the allow/block lists and `since`, fetches page snapshots within the call budget, stores bounded bodies under `snapshots/`, registers each candidate in `sources.json` (`fetched-page` or an explicitly snippet-only `search-snippet`), and merges into `timeline.jsonl`. Same-URL content changes become new versions. `depth` scales budgets; `evidenceCategory` labels every appended entry. `fetchFailed` and `searchTruncated` report gaps/truncation honestly. Emits `industry-research/track`.
+
+#### `industry_source({ industry, url? | file?, title? })`
+
+Registers exactly one URL or workspace file in the industry's `sources.json` and returns an `S<n>` ref plus SHA-256/bytes. A URL is fetched through `ctx.web` and stored as a bounded snapshot (`fetched-page`); a workspace file becomes `workspace-file`. Over-limit or provider-truncated bodies are recorded honestly instead of pretending to be full pages. Fails loud when `ctx.web` is missing/offline for a URL. Emits `industry-research/source`.
 
 #### `company_scan({ name | companies, dataFiles?, web?, status?, statusAsOf?, ticker?, metrics?, depth?, parallel? })`
 
-Reads the workspace data files (`.md/.txt/.csv/.tsv/.json`; v1 does not parse PDF), hashes them, extracts Markdown outlines and figure-candidate lines, optionally attaches `ctx.web` citations, and persists the card. A `status` requires a non-future `statusAsOf`; a `ticker` must match a built-in format unless `scan.strictTicker: false`; every `metrics` value must carry `source` + `asOf`. `companies` (batch) isolates one bad company without aborting the batch; `parallel: true` fans each company into an independent job when `ctx.jobs` is mounted (otherwise it falls back to sequential, reported in the result `mode`). Rejected files come back with reasons; everything the card cannot establish is an explicit gap.
+Reads the workspace data files (`.md/.txt/.csv/.tsv/.json`; with `ctx.officeKit` also `.doc/.docx/.xls/.xlsx/.odt/.ods` via a converted text/CSV file; PDF is not parsed), hashes them, extracts Markdown outlines and figure-candidate lines, optionally attaches `ctx.web` citations, and persists the card. A `status` requires a non-future `statusAsOf`; a `ticker` must match a built-in format unless `scan.strictTicker: false`; every `metrics` value must carry `source` + `asOf`. `companies` (batch) isolates one bad company without aborting the batch; `parallel: true` fans each company into an independent job when `ctx.jobs` is mounted and a controller serves the agent; otherwise it falls back to sequential with the reason in `degraded`. Rejected files come back with reasons; everything the card cannot establish is an explicit gap.
 
 #### `industry_report({ industry, sections?, companies?, draft? })`
 
-Assembles evidence (`E-chain`, `E-timeline`, `E-company-<slug>`), verifies the read artifacts against `versions.jsonl` (hash mismatch fails loud), and either validates your `draft` (sections + claims; every claim's `evidenceIds` must reference registered evidence) or builds the mechanical auto-draft (sourced metrics and recent timeline entries become claims, grouped by `evidenceCategory`). A deterministic delivery contract runs before production and fails loud on any missing block, placeholder, or unsourced/undated assertion. A deterministic adversarial machine-check always runs, and a red-team review job (`red-review-note.md`) is spawned when `ctx.jobs` is mounted (else `review: skipped(jobs unavailable)`). A deterministic bull/bear synthesis embeds a multi-perspective section in the report and forks a debate job (`perspectives-note.md`) when `ctx.jobs` is mounted. Engine path: sealed directory + `sealHash` + per-claim verdicts. Fallback path: versioned Markdown + manifest, claims honestly marked `unverified`. Emits `industry-research/report`.
+Assembles evidence (`E-chain`, `E-timeline`, `E-company-<slug>`), verifies the read artifacts against `versions.jsonl` (hash mismatch fails loud), and either validates your `draft` (sections + claims; every claim's `evidenceIds` must reference registered evidence) or builds the mechanical auto-draft (sourced chain metrics, card metrics, and recent timeline entries become claims, grouped by `evidenceCategory`). A deterministic delivery contract runs before production and fails loud on any missing block, placeholder, or unsourced/undated assertion. A deterministic adversarial machine-check always runs, and a deterministic review-note job (`red-review-note.md`) is started when `ctx.jobs` is mounted and a controller is available (else `review: skipped(...)`). A deterministic bull/bear synthesis embeds a multi-perspective section and writes `perspectives-note.md` the same way. These are deterministic note jobs, not model reviews. Engine path: sealed directory + `sealHash` + per-claim verdicts. Fallback path: versioned Markdown + manifest, claims honestly marked `unverified`. Emits `industry-research/report`.
 
 ### Examples
 
@@ -206,9 +214,10 @@ Most-used keys:
 | `sourceBlocklist` | `[]` | Host blocklist for tracked sources (wins over the allowlist). |
 | `offline` | `false` | Offline mode: never touch `ctx.web`; local workspace data only. |
 | `skillsDir` | _(unset)_ | Explicit skills root override; defaults to the packaged `skills/`. |
+| `skillsLocale` | `zh` | Packaged methodology-skill language: `zh` or `en`. |
 
 <details>
-<summary>Full configuration table (13 keys)</summary>
+<summary>Full configuration table (16 keys)</summary>
 
 | Key | Default | Description |
 |---|---|---|
@@ -220,8 +229,11 @@ Most-used keys:
 | `sourceBlocklist` | `[]` | Host blocklist for tracked sources (wins over the allowlist). |
 | `offline` | `false` | Offline mode: never touch `ctx.web`; local workspace data only. |
 | `skillsDir` | _(unset)_ | Explicit skills root override; defaults to the packaged `skills/`. |
+| `skillsLocale` | `zh` | Packaged methodology-skill language: `zh` or `en`. |
 | `track.maxResultsPerTopic` | `10` | `web_search` maxResults per topic. |
 | `track.maxFetchesPerCall` | `10` | Snapshot-fetch budget per `industry_track` call. |
+| `track.storeSnapshots` | `true` | Store fetched page bodies as bounded snapshots. |
+| `track.maxSnapshotBytes` | `1000000` | Maximum bytes per stored snapshot; larger pages keep only their hash. |
 | `scan.maxFileBytes` | `1048576` | Per-file read cap for company data files. |
 | `scan.maxFigureCandidates` | `100` | Figure-candidate budget per company scan. |
 | `scan.strictTicker` | `true` | Company-card tickers must match a built-in format (A-share 6 digits, US 1–5 letters, HK 1–5 digits); `false` exempts the format check. |
@@ -255,14 +267,14 @@ Every artifact lands under `<industryRoot>/` in the session workspace (default `
 <details>
 <summary>What happens without `ctx.web` or `ctx.researchReport`? Silent failure?</summary>
 
-Never silent. Without `ctx.web`, `industry_track` fails loud naming the missing capability; without `ctx.researchReport`, `industry_report` takes the builtin fallback and writes a versioned `report.md` + `manifest.json` honestly labelled `engine: 'builtin-fallback'` with claims marked `unverified`. Without `ctx.jobs`, `parallel: true` degrades to sequential and the red-team review and bull/bear debate are reported as `skipped(jobs unavailable)`.
+Never silent. Without `ctx.web`, `industry_track` fails loud naming the missing capability; without `ctx.researchReport`, `industry_report` takes the builtin fallback and writes a versioned `report.md` + `manifest.json` honestly labelled `engine: 'builtin-fallback'` with claims marked `unverified`. `ctx.jobs` is optional: a missing registry or controller degrades `parallel: true` to sequential and makes the deterministic review/perspective notes `skipped` with the reason.
 
 </details>
 
 <details>
 <summary>Will it conflict with other plugins?</summary>
 
-No. It injects only `skills` and `tools`; it registers no waterfall listener, command, client slot, or `webServer` route, and looks up `ctx.web` / `ctx.researchReport` / `ctx.jobs` with `ctx.get(...)` at execution time instead of injecting them, so a missing sibling never parks the plugin tree in PENDING. See "Interoperability" for the per-item evidence.
+No. It injects only `skills` and `tools`; optional services (`ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, `ctx.commands`) are read at the point of use (commands through `ctx.inject`), so a missing sibling never parks the plugin tree in PENDING. On the Web client it registers a keyed tool view for its five tool names plus one locale namespace; it has no waterfall listener or `webServer` route. See "Interoperability" for the per-item evidence.
 
 </details>
 
@@ -276,7 +288,7 @@ All of it is local deterministic work: reading and writing Markdown/JSON, hashin
 <details>
 <summary>Can it read PDFs directly?</summary>
 
-No. v1 reads text formats only (`.md/.txt/.csv/.tsv/.json`) and does not parse PDF. Convert the PDF to text or Markdown first, then pass it as `dataFiles`.
+No. It reads text formats (`.md/.txt/.csv/.tsv/.json`) and, with `ctx.officeKit`, converts `.doc/.docx/.xls/.xlsx/.odt/.ods` to text/CSV first. PDF is not text-parsed; convert it to text/CSV first.
 
 </details>
 
@@ -291,38 +303,40 @@ No. v1 reads text formats only (`.md/.txt/.csv/.tsv/.json`) and does not parse P
 ## Known limitations
 
 - **Cordis events, not session-log events** — `industry-research/*` events are typed Cordis observability events and are never appended to the session log; the durable record is the workspace artifacts themselves, and model-visible tool results ride the durable `tool/result` session event.
-- **No `ctx.attachment` writes** — the rc2 attachment seam accepts images only (PNG/JPEG/WebP/GIF); Markdown reports therefore stay versioned workspace files, referenced by absolute path in the tool result.
-- **v1 reads text formats only** — no PDF parsing; ask users to convert PDFs to text/Markdown first.
-- **Chinese-edition skills** — the packaged methodology skills ship in Chinese; an English edition is future work.
-- **Foreground tools** — `industry_track` is bounded by `track.maxFetchesPerCall` and `fetchTimeoutMs` and runs in the foreground; a background-jobs mode is future work.
-- **The auto-draft is mechanical** — it summarizes artifacts and turns sourced data points into claims; narrative quality comes from model-authored `draft`s.
+- **Reports stay workspace files** — the 0.3 attachment store accepts generic files, but report delivery remains versioned workspace files referenced by path; the Web card can open them through the host file opener.
+- **PDF is not text-parsed** — Word/Excel need the optional `ctx.officeKit`; PDF still has to be converted to text/CSV first.
+- **Tool copy and report boilerplate are Chinese** — both skill editions ship, and Web cards are localized, but tool descriptions and fixed report boilerplate are Chinese in this version.
+- **Engine path provenance** — `dsh-research-report` records inline workspace evidence as `originUnverified` (the bytes are immutable, but the origin is asserted by the caller); the report result carries that note.
+- **`industry_track` remains foreground** — it is bounded by `track.maxFetchesPerCall` and `fetchTimeoutMs`; a background mode is future work.
+- **The auto-draft is mechanical** — it turns sourced chain/card values and recent timeline entries into claims; narrative quality comes from model-authored `draft`s.
 
 ## Interoperability
 
 The plugin consumes public seams only and takes over no shared resource:
 
-- **Two injected services only** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport`, and `ctx.jobs` are all execution-time `ctx.get(...)` structural lookups (with shape guards), so a missing one never leaves the plugin in PENDING.
+- **Two injected services only** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport`, `ctx.jobs`, and `ctx.officeKit` are execution-time `ctx.get(...)` structural lookups with shape guards; `ctx.commands` is attached through `ctx.inject`, so a missing one never leaves the plugin in PENDING.
 - **No listeners** — there is no waterfall listener and no subscription to shared events such as `agent/pre-step` or `tools/post-execute`, so it cannot short-circuit or starve another plugin.
-- **No shared-name grabs** — it registers no command, client slot, or `webServer` prefix; the four tool names (`industry_map`, `industry_track`, `company_scan`, `industry_report`) are namespaced and take no bare name.
-- **Skills use a dedicated provider** — mounted as `industry-research` with `includeDefaultRoots: false`, so it neither takes over nor replaces the global skills root; an invalid `skillsDir` fails loud at load.
+- **No shared-name grabs** — it registers its own five tool names, a keyed tool view under `tool.call.toolview`, one locale namespace `industry-research`, an optional `/industry-research` command, and the read-only `ctx.industryResearch` service; no bare names or existing rows are taken over.
+- **Skills use a dedicated provider** — mounted as `industry-research` with `includeDefaultRoots: false`, selecting the `skills/` or `skills-en/` edition; it neither takes over nor replaces the global skills root; an invalid `skillsDir` fails loud at load.
 - **The patch only inserts itself** — the bundle patch inserts its own row and never overwrites a built-in row's `config`.
 - **The `dsh-research-report` contract is type-side** — `AssembleReportRequest` and friends come in as type-only devDependency imports erased at build time; at runtime only `ctx.get('researchReport')` is looked up, and without it the builtin fallback runs — sealed results are never invented.
-- **With `dsh-base`** — `ctx.web` is composed by the base bundle; when missing, `industry_track` fails loud with mount guidance.
+- **With `dsh-base`** — `ctx.web` is composed by the base bundle; when missing, `industry_track` fails loud with mount guidance. The optional Office bridge needs a profile that mounts `ctx.officeKit`; a plugin client face needs a Web profile.
 - **Continuous check-ups** — `.github/workflows/plugin-doctor.yml` runs the plugin doctor; the verdicts are whatever that workflow reports.
+- **The opt-in preset is a patch, not a bundle row** — applying `presets/industry-research.patch.yml` disables the host row and mounts the pack inside a new preset; it mirrors the DSH 0.3.0-rc.2 standard preset child list, so re-check it on a host upgrade.
 
 ## Permissions & data
 
-`dsh-industry-research` consumes only public seams: `ctx.tools`, `ctx.skills`, and — looked up optionally — `ctx.web` and `ctx.researchReport`. It performs no network access of its own (all retrieval goes through `ctx.web` with the deployment's provider selection and your configured timeouts), stores no credentials, and writes only inside the session workspace under `industryRoot`. Only public sources are used; paid or login-walled sources are out of scope — pass your own exports in as `dataFiles`.
+`dsh-industry-research` consumes only public seams: required `ctx.tools` and `ctx.skills`; optional `ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, and `ctx.commands`. It reads/writes only the session workspace (including `snapshots/` and converted Office text) and exposes a read-only `ctx.industryResearch` service. It performs no network access of its own (all retrieval goes through `ctx.web` with the deployment's provider selection and your configured timeouts), stores no credentials, and writes only inside the session workspace under `industryRoot`. Only public sources are used; paid or login-walled sources are out of scope — pass your own exports in as `dataFiles`.
 
 ## Compatibility
 
 | Dimension | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verified 2026-12-12); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2` (verified 2026-12-15); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
 | Node | `^24.22.3 \|\| >=26.13.1`, ESM only (`"type": "module"`). |
 | Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`, and `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; all composed by the official `dsh-base` bundle). |
-| Platform | Anywhere DSH runs; the tools are pure host-side TypeScript with no browser half. |
-| Optional capabilities | Looked up at execution time (never injected): `ctx.web` (public-source retrieval — composed by `dsh-base`) and `ctx.researchReport` (the sibling `dsh-research-report` sealing engine). |
+| Platform | Anywhere DSH runs; the host half is TypeScript and the optional Web half is a lazy-CJS card bundle. |
+| Optional capabilities | Looked up at execution time: `ctx.web` (public-source retrieval), `ctx.researchReport` (the sibling `dsh-research-report` sealing engine), `ctx.jobs` (controller required for background jobs), `ctx.officeKit` (Word/Excel conversion), and `ctx.commands` (attached via `ctx.inject` for `/industry-research`). |
 
 ## Ecosystem & quality
 
@@ -351,8 +365,8 @@ Images are generated by [`scripts/gen-readme-assets.py`](scripts/gen-readme-asse
 
 | Path | Contents |
 |---|---|
-| `src/` | Function-plugin entry (`index.ts`), `config.ts`, the four tools, and the pure data models |
-| `skills/` | The two Chinese-edition methodology skills (`SKILL.md` bundles) |
+| `src/` | Function-plugin entry (`index.ts`), `config.ts`, the five tools, presentation projections, optional service/command/Office bridges, and the pure data models |
+| `skills/`, `skills-en/` | The two methodology skills in Chinese and English (`SKILL.md` bundles) |
 | `cordis.patch.yml` | Bundle row declaration with every key documented inline |
 | `test/` | vitest suite (real Context / ToolRuntime / SkillRegistry / WebRuntime) |
 | `fixtures/` | Baijiu teaching fixtures (fictional, clearly marked) |

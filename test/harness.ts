@@ -214,6 +214,30 @@ export async function mountJobs(base: BaseHarness): Promise<{ started: StubJobSt
   return { started }
 }
 
+/**
+ * Mount a jobs registry whose `start` throws the DSH controller refusal. This
+ * models the Web `chat`/`minimal` presets: the host-level registry exists, but
+ * no `dsh-tool-jobs` controller serves the agent.
+ * @param base - the mounted base.
+ * @param reason - the thrown message.
+ */
+export async function mountFailingJobs(
+  base: BaseHarness,
+  reason = 'background jobs unavailable: no job controller serves this agent (load @deepseek-ai/dsh-tool-jobs in its composition)',
+): Promise<void> {
+  class FailingJobs extends Service {
+    constructor(ctx: Context) {
+      super(ctx, 'jobs')
+    }
+    start(): string {
+      const error = new Error(reason) as Error & { code?: string }
+      error.code = 'JOB_CONTROLLER_UNAVAILABLE'
+      throw error
+    }
+  }
+  await base.ctx.plugin(FailingJobs)
+}
+
 /** A scripted search provider returning fixed sources. */
 export function stubSearch(sources: Array<{ url: string; title?: string; snippet?: string; publishedAt?: string }>): WebSearchProvider {
   return {

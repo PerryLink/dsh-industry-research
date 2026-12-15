@@ -3,7 +3,7 @@
  * over a cordis.yml with the real harness service rows (session-store /
  * session-data-persisted / session-projection / system-prompt / tools /
  * tool-registry-native / skill) plus the plugin row pointing at the built
- * `lib/index.js`. Asserts the four tools and two skills through the
+ * `lib/index.js`. Asserts the five tools and two skills through the
  * authoritative registries, one real industry_map write, the loud
  * industry_track failure without ctx.web, invalid-config rejection, and the
  * missing-inject default-export rejection.
@@ -77,7 +77,7 @@ describe('Loader composition (built entry)', () => {
   // 0.3.0: the composed graph cold-boots in several seconds on this drvfs
   // workspace, above the 5 s default and near the runner's own 120 s spawn
   // budget, so each case budgets its runner spawns explicitly.
-  it('mounts the plugin: four tools, two skills, and real behaviors', () => {
+  it('mounts the plugin: five tools, two skills, and real behaviors', () => {
     const configPath = join(temporaryRoot, 'valid.yml')
     writeFileSync(configPath, configFor(pathToFileURL(builtEntry).href))
     const evidence = runRunner(configPath)
@@ -85,7 +85,7 @@ describe('Loader composition (built entry)', () => {
     const marker = evidence.stdout.match(/DSH_LOADER_RESULT (.+)$/mu)
     expect(marker).not.toBeNull()
     const summary = JSON.parse(marker![1]!) as { tools: string[]; skills: string[]; mapGaps: number }
-    for (const tool of ['industry_map', 'industry_track', 'company_scan', 'industry_report']) {
+    for (const tool of ['industry_map', 'industry_track', 'industry_source', 'company_scan', 'industry_report']) {
       expect(summary.tools).toContain(tool)
     }
     expect(summary.skills).toContain('industry-research-method')

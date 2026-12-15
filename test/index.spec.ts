@@ -1,5 +1,5 @@
 /**
- * The plugin assembly over the real host seams: the four tools and the two
+ * The plugin assembly over the real host seams: the five tools and the two
  * packaged skills are registered, and `enabled: false` mounts nothing.
  * @module dsh-industry-research/test/index.spec
  */
@@ -21,9 +21,9 @@ async function setup(config: Record<string, unknown> = {}): Promise<BaseHarness>
 }
 
 describe('apply', () => {
-  it('registers the four research tools', async () => {
+  it('registers the five research tools', async () => {
     const base = await setup()
-    for (const tool of ['industry_map', 'industry_track', 'company_scan', 'industry_report']) {
+    for (const tool of ['industry_map', 'industry_track', 'industry_source', 'company_scan', 'industry_report']) {
       expect(base.ctx.tools.get(tool), `${tool} should be registered`).toBeDefined()
     }
   })
@@ -37,6 +37,13 @@ describe('apply', () => {
     const loaded = await base.ctx.skills.get('industry-research-method')
     expect(loaded?.content).toContain('产业链')
     expect(loaded?.content).toContain('不构成投资建议')
+  })
+
+  it('mounts the English methodology edition when skillsLocale is en', async () => {
+    const base = await setup({ skillsLocale: 'en' })
+    const loaded = await base.ctx.skills.get('industry-research-method')
+    expect(loaded?.content).toContain('Industry research method')
+    expect(loaded?.content).toContain('not investment advice')
   })
 
   it('stays inert when disabled', async () => {
@@ -55,14 +62,14 @@ describe('apply', () => {
   it('removes every contribution when the fiber is disposed (HMR-safe)', async () => {
     const base = await mountBase('index-dispose')
     const fiber = await mountPlugin(base)
-    for (const tool of ['industry_map', 'industry_track', 'company_scan', 'industry_report']) {
+    for (const tool of ['industry_map', 'industry_track', 'industry_source', 'company_scan', 'industry_report']) {
       expect(base.ctx.tools.get(tool), `${tool} should be registered before dispose`).toBeDefined()
     }
     expect((await base.ctx.skills.list()).map(skill => skill.name)).toContain('industry-research-method')
 
     await fiber.dispose()
 
-    for (const tool of ['industry_map', 'industry_track', 'company_scan', 'industry_report']) {
+    for (const tool of ['industry_map', 'industry_track', 'industry_source', 'company_scan', 'industry_report']) {
       expect(base.ctx.tools.get(tool), `${tool} should be gone after dispose`).toBeUndefined()
     }
     expect((await base.ctx.skills.list()).map(skill => skill.name)).not.toContain('industry-research-method')

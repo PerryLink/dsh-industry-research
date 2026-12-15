@@ -1,10 +1,10 @@
 /**
- * Multi-perspective (bull/bear) debate synthesis for `industry_report`. Like
+ * Deterministic multi-perspective (bull/bear) synthesis synthesis for `industry_report`. Like
  * the red-team review, the synthesis is deterministic code over the already
  * loaded artifacts: the bull (利好/支撑) side lists sourced, dated values and
  * coverage, and the bear (利空/风险) side lists declared gaps and data-quality
  * findings — every point cites its evidence id or is an honest gap, never an
- * invented number. A forked subagent job writes the rendered note into the
+ * invented number. A background note job writes the rendered deterministic note into the
  * workspace and appends it to the versions.jsonl SHA-256 ledger.
  * @module dsh-industry-research/perspectives
  */
@@ -108,7 +108,7 @@ export function synthesizePerspectives(draft: ReportDraft, artifacts: LoadedArti
 /**
  * Render the multi-perspective note (`perspectives-note.md`): bull and bear
  * sections over the same source-traceability table, then a synthesis line. The
- * note is written into the industry workspace by the forked debate job and
+ * note is written into the industry workspace by the deterministic note job and
  * appended to the versions.jsonl SHA-256 ledger.
  * @param industry - the industry display name.
  * @param draft - the report draft.
@@ -120,9 +120,9 @@ export function synthesizePerspectives(draft: ReportDraft, artifacts: LoadedArti
 export function renderPerspectivesNote(industry: string, draft: ReportDraft, artifacts: LoadedArtifacts, evidenceIds: ReadonlySet<string>, generatedAt: string): string {
   const synthesis = synthesizePerspectives(draft, artifacts, evidenceIds)
   const lines = [
-    '# 多视角正反方笔记（bull/bear）',
+    '# 多视角正反方笔记（确定性合成）',
     '',
-    `> 行业：${industry}；生成时间：${generatedAt}。本笔记由多视角正反方辩论 job 产出，正反方观点均来自同一份来源回溯表，仅供研究，不构成投资建议。`,
+    `> 行业：${industry}；生成时间：${generatedAt}。本笔记由确定性正反方合成 job 产出（不调用模型），正反方观点均来自同一份来源回溯表，仅供研究，不构成投资建议。`,
     '',
     '## 多方视角（bull · 利好/支撑）',
   ]

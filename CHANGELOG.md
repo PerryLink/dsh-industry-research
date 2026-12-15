@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Added
+
+- `industry_source`: explicit URL/workspace-file registration with stable `S<n>` refs; fetched pages become bounded content-addressed snapshots (`fetched-page`), workspace files become `workspace-file`.
+- Bounded page snapshots under `<industryRoot>/<industry>/snapshots/`, SHA-256 verified on report load; `timeline.jsonl` and `sources.json` now enter the `versions.jsonl` ledger.
+- `industry_track` accepts explicit `urls` and RSS/Atom `feeds`, normalizes relative provider dates, records final URLs/truncation, surfaces truncated searches, and versions same-URL content changes.
+- Report auto-draft now turns company-card metrics into claims; company cards accept optional `industries` labels for report filtering.
+- Web client half (`dsh.client`): custom `tool.call.toolview` cards for the five tools driven by durable `presentationMeta`.
+- Optional read-only `ctx.industryResearch` service (`listIndustries`, `readArtifacts`), optional `/industry-research` command, and an opt-in research preset patch (`presets/industry-research.patch.yml`).
+- Optional `ctx.officeKit` bridge for Word/Excel data files (converted text/CSV is stored under `<industryRoot>/converted/` and referenced from the card source).
+- English methodology-skill edition (`skills-en/`) selected by the new `skillsLocale` config.
+- Environment-driven tests for the jobs-controller refusal, snapshots/sources/ledger integrity, URL/RSS tracking, Office conversion, service/command, and the opt-in preset.
+
+### Fixed
+
+- `ctx.jobs` may be mounted without a controller; `industry_report` and `company_scan(parallel: true)` now degrade with the reason instead of failing the whole call.
+- Report/source provenance: truncated fetches, final URLs, and same-URL content changes are no longer silently collapsed.
+- Engine-path provenance is disclosed: workspace evidence submitted inline is `originUnverified` by `dsh-research-report`; the result records that note.
+- Deterministic adversarial/perspective note jobs are labeled accurately (no model review claim).
+- `src/version.ts` now matches `package.json` (0.3.35) and the version gate checks it.
+- README no longer claims the attachment seam is image-only or that the plugin has no browser half.
+
+### Changed
+
+- README (five languages) and `docs/compatibility.md` document snapshots, source registration, URL/RSS, Office input, Web cards, the service/command, and the optional preset.
+- `dshWorkshop` metadata/permissions updated for the expanded surface; compat matrix adds `0.3.0-rc.2`.
+- `dsh-research-report` devDependency moves to 0.4.14 (frozen contract still compatible).
+
 ## [0.3.35] - 2026-12-15
 
 ### Fixed

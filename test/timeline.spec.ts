@@ -8,7 +8,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mergeTimeline, normalizeUrl, readTimeline, sourceAllowed, validateEvidenceCategory } from '../src/timeline.ts'
+import { mergeTimeline, normalizePublishedAt, normalizeUrl, readTimeline, sourceAllowed, validateEvidenceCategory } from '../src/timeline.ts'
 import type { TimelineEntry } from '../src/timeline.ts'
 
 const tempDirs: string[] = []
@@ -90,6 +90,25 @@ describe('evidenceCategory', () => {
   })
 })
 
+describe('normalizePublishedAt', () => {
+  it('keeps ISO dates and converts relative provider ages around the capture time', () => {
+    expect(normalizePublishedAt('2026-08-01', '2026-08-10T00:00:00.000Z')).toEqual({ date: '2026-08-01', approximate: false })
+    const relative = normalizePublishedAt('3 days ago', '2026-08-10T00:00:00.000Z')
+    expect(relative.date).toBe('2026-08-07T00:00:00.000Z')
+    expect(relative.approximate).toBe(true)
+    expect(relative.note).toContain('page_age')
+    const chinese = normalizePublishedAt('2天前', '2026-08-10T00:00:00.000Z')
+    expect(chinese.date).toBe('2026-08-08T00:00:00.000Z')
+    expect(chinese.approximate).toBe(true)
+  })
+
+  it('does not invent a date it cannot parse', () => {
+    const result = normalizePublishedAt('sometime last quarter', '2026-08-10T00:00:00.000Z')
+    expect(result.date).toBeNull()
+    expect(result.note).toContain('unrecognized')
+  })
+})
+
 describe('readTimeline + mergeTimeline', () => {
   it('tolerates a missing file and counts corrupt lines without dropping good ones', async () => {
     const dir = await tempDir()
@@ -117,6 +136,22 @@ describe('readTimeline + mergeTimeline', () => {
     expect(second.total).toBe(3)
     const read = await readTimeline(file)
     expect(read.entries.map(item => item.url)).toEqual(['https://a.test/1', 'https://a.test/2', 'https://a.test/3'])
+  })
+
+  it('records a new version when the same URL has a different snapshot hash', async () => {
+    const dir = await tempDir()
+    const file = path.join(dir, 'timeline.jsonl')
+    await mergeTimeline(file, [entry('https://a.test/1', { snapshotHash: 'aa'.repeat(32) })], 500)
+    const changed = await mergeTimeline(file, [entry('https://a.test/1', { snapshotHash: 'bb'.repeat(32), title: 'updated' })], 500)
+    expect(changed.added).toHaveLength(1)
+    expect(changed.added[0]?.version).toBe(2)
+    expect(changed.added[0]?.contentChangedFrom).toBe('aa'.repeat(32))
+    // A fetch that failed to produce a snapshot must not supersede existing evidence.
+    const missing = await mergeTimeline(file, [entry('https://a.test/1', { snapshotHash: null })], 500)
+    expect(missing.added).toHaveLength(0)
+    expect(missing.duplicates).toBe(1)
+    const read = await readTimeline(file)
+    expect(read.entries.map(item => item.snapshotHash)).toEqual(['aa'.repeat(32), 'bb'.repeat(32)])
   })
 
   it('drops the oldest entries when the retention cap is exceeded', async () => {

@@ -14,6 +14,10 @@ export interface TrackConfig {
   maxResultsPerTopic?: number
   /** Maximum snapshot fetches per `industry_track` call; sources beyond the budget stay citation-only entries. */
   maxFetchesPerCall?: number
+  /** Store fetched page bodies as bounded content-addressed snapshots. */
+  storeSnapshots?: boolean
+  /** Maximum UTF-8 bytes of one page body to store (larger bodies keep only their hash). */
+  maxSnapshotBytes?: number
 }
 
 /** Company scan bounds. */
@@ -42,8 +46,10 @@ export interface Config {
   sourceBlocklist?: string[]
   /** Offline mode: never touch `ctx.web`; only local workspace data is used. */
   offline?: boolean
-  /** Explicit skills root override; defaults to the packaged `skills/` edition. */
+  /** Explicit skills root override; defaults to the packaged `skills/` (zh) or `skills-en/` edition. */
   skillsDir?: string
+  /** Packaged methodology-skill language when `skillsDir` is not set. */
+  skillsLocale?: 'zh' | 'en'
   track?: TrackConfig
   scan?: ScanConfig
 }
@@ -58,9 +64,12 @@ export interface ResolvedConfig {
   readonly sourceBlocklist: readonly string[]
   readonly offline: boolean
   readonly skillsDir: string | undefined
+  readonly skillsLocale: 'zh' | 'en'
   readonly track: {
     readonly maxResultsPerTopic: number
     readonly maxFetchesPerCall: number
+    readonly storeSnapshots: boolean
+    readonly maxSnapshotBytes: number
   }
   readonly scan: {
     readonly maxFileBytes: number
@@ -79,10 +88,13 @@ export const Config: z<Config> = z.object({
   sourceBlocklist: z.array(z.string()).default([]),
   offline: z.boolean().default(false),
   skillsDir: z.string(),
+  skillsLocale: z.union(['zh', 'en']).default('zh'),
   track: z.object({
     maxResultsPerTopic: z.number().default(10),
     maxFetchesPerCall: z.number().default(10),
-  }).default({ maxResultsPerTopic: 10, maxFetchesPerCall: 10 }),
+    storeSnapshots: z.boolean().default(true),
+    maxSnapshotBytes: z.number().default(1_000_000),
+  }).default({ maxResultsPerTopic: 10, maxFetchesPerCall: 10, storeSnapshots: true, maxSnapshotBytes: 1_000_000 }),
   scan: z.object({
     maxFileBytes: z.number().default(1_048_576),
     maxFigureCandidates: z.number().default(100),
@@ -132,11 +144,18 @@ export function resolveConfig(config: Config = {}): ResolvedConfig {
   if (skillsDir !== undefined && (typeof skillsDir !== 'string' || skillsDir.trim().length === 0)) {
     throw new TypeError('skillsDir must be a non-empty path when set')
   }
+  const skillsLocale = config.skillsLocale ?? 'zh'
+  if (skillsLocale !== 'zh' && skillsLocale !== 'en') {
+    throw new TypeError(`skillsLocale must be "zh" or "en", got ${JSON.stringify(skillsLocale)}`)
+  }
 
   const maxResultsPerTopic = config.track?.maxResultsPerTopic ?? 10
   assertPositiveInt('track.maxResultsPerTopic', maxResultsPerTopic)
   const maxFetchesPerCall = config.track?.maxFetchesPerCall ?? 10
   assertPositiveInt('track.maxFetchesPerCall', maxFetchesPerCall)
+  const storeSnapshots = config.track?.storeSnapshots ?? true
+  const maxSnapshotBytes = config.track?.maxSnapshotBytes ?? 1_000_000
+  assertPositiveInt('track.maxSnapshotBytes', maxSnapshotBytes)
 
   const maxFileBytes = config.scan?.maxFileBytes ?? 1_048_576
   assertPositiveInt('scan.maxFileBytes', maxFileBytes)
@@ -153,7 +172,8 @@ export function resolveConfig(config: Config = {}): ResolvedConfig {
     sourceBlocklist,
     offline: config.offline ?? false,
     skillsDir,
-    track: { maxResultsPerTopic, maxFetchesPerCall },
+    skillsLocale,
+    track: { maxResultsPerTopic, maxFetchesPerCall, storeSnapshots, maxSnapshotBytes },
     scan: { maxFileBytes, maxFigureCandidates, strictTicker },
   }
 }

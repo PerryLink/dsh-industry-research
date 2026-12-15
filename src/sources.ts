@@ -44,6 +44,14 @@ export type SourceEntry = {
   capturedAt: string
   /** Optional human note (e.g. the page title). */
   note?: string
+  /** Industry-root-relative stored snapshot path for a fetched page. */
+  contentPath?: string
+  /** UTF-8 byte length of the hashed content. */
+  bytes?: number
+  /** True when the provider capped the fetched body that was stored. */
+  truncated?: boolean
+  /** Final URL after redirects, when it differs from `origin`. */
+  finalUrl?: string
 }
 
 /** The on-disk registry shape. */
@@ -92,6 +100,18 @@ export async function loadSources(path: string): Promise<SourceRegistry> {
     if (item.contentKind === 'snippet' && item.kind !== 'search-snippet') {
       throw new Error(`sources registry at ${path} is malformed (${item.ref} carries contentKind "snippet" but kind ${JSON.stringify(item.kind)})`)
     }
+    if (item.contentPath !== undefined && (typeof item.contentPath !== 'string' || item.contentPath.trim().length === 0)) {
+      throw new Error(`sources registry at ${path} is malformed (${item.ref} has an invalid contentPath)`)
+    }
+    if (item.bytes !== undefined && (typeof item.bytes !== 'number' || !Number.isFinite(item.bytes) || item.bytes < 0)) {
+      throw new Error(`sources registry at ${path} is malformed (${item.ref} has an invalid bytes)`)
+    }
+    if (item.truncated !== undefined && typeof item.truncated !== 'boolean') {
+      throw new Error(`sources registry at ${path} is malformed (${item.ref} has a non-boolean truncated)`)
+    }
+    if (item.finalUrl !== undefined && (typeof item.finalUrl !== 'string' || item.finalUrl.trim().length === 0)) {
+      throw new Error(`sources registry at ${path} is malformed (${item.ref} has an invalid finalUrl)`)
+    }
   }
   return parsed
 }
@@ -101,9 +121,15 @@ export async function loadSources(path: string): Promise<SourceRegistry> {
  * @param path - absolute path of the registry JSON.
  * @param registry - the registry to write.
  */
-export async function saveSources(path: string, registry: SourceRegistry): Promise<void> {
+export function serializeSources(registry: SourceRegistry): string {
+  return `${JSON.stringify(registry, null, 2)}\n`
+}
+
+export async function saveSources(path: string, registry: SourceRegistry): Promise<string> {
   await mkdir(dirname(path), { recursive: true })
-  await writeFile(path, `${JSON.stringify(registry, null, 2)}\n`, 'utf8')
+  const text = serializeSources(registry)
+  await writeFile(path, text, 'utf8')
+  return text
 }
 
 /** Provenance options for {@link registerSource}. */
@@ -112,6 +138,14 @@ export interface RegisterSourceOptions {
   kind?: SourceKind
   /** Content form when the content is only a snippet. */
   contentKind?: SourceContentKind
+  /** Industry-root-relative stored snapshot path for a fetched page. */
+  contentPath?: string
+  /** UTF-8 byte length of the hashed content. */
+  bytes?: number
+  /** True when the provider capped the fetched body that was stored. */
+  truncated?: boolean
+  /** Final URL after redirects, when it differs from `origin`. */
+  finalUrl?: string
 }
 
 /**
@@ -138,6 +172,14 @@ export function registerSource(registry: SourceRegistry, origin: string, content
     existing.kind = kind
     if (options.contentKind === undefined) delete existing.contentKind
     else existing.contentKind = options.contentKind
+    if (options.contentPath === undefined) delete existing.contentPath
+    else existing.contentPath = options.contentPath
+    if (options.bytes === undefined) delete existing.bytes
+    else existing.bytes = options.bytes
+    if (options.truncated === undefined) delete existing.truncated
+    else existing.truncated = options.truncated
+    if (options.finalUrl === undefined) delete existing.finalUrl
+    else existing.finalUrl = options.finalUrl
     return existing.ref
   }
   const ref = `S${registry.next}`
@@ -150,6 +192,10 @@ export function registerSource(registry: SourceRegistry, origin: string, content
     capturedAt,
     ...(note !== undefined ? { note } : {}),
     ...(options.contentKind !== undefined ? { contentKind: options.contentKind } : {}),
+    ...(options.contentPath !== undefined ? { contentPath: options.contentPath } : {}),
+    ...(options.bytes !== undefined ? { bytes: options.bytes } : {}),
+    ...(options.truncated !== undefined ? { truncated: options.truncated } : {}),
+    ...(options.finalUrl !== undefined ? { finalUrl: options.finalUrl } : {}),
   })
   return ref
 }

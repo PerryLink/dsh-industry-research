@@ -292,7 +292,20 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
     const paragraphs: ReportSectionInput['paragraphs'] = []
     if (artifacts.cards.length > 0) {
       for (const { card } of artifacts.cards) {
-        paragraphs.push({ text: `「${card.name}」（asOf ${card.asOf}）：数据文件 ${card.sources.length} 份，数字候选行 ${card.figureCandidates.length} 行，缺口 ${card.gaps.length} 项；详见该卡 card.md。` })
+        const claimIds: string[] = []
+        for (const [index, metric] of (card.metrics ?? []).entries()) {
+          const id = `C-card-${card.slug}-${index}`
+          claims.push({
+            id,
+            text: `「${card.name}」的 ${metric.key} 为 ${metric.value}${metric.unit === '%' ? '（单位：%）' : (metric.unit ?? '')}（截至 ${metric.asOf}，来源 ${metric.source}）`,
+            evidenceIds: [`E-company-${card.slug}`],
+          })
+          claimIds.push(id)
+        }
+        paragraphs.push({
+          text: `「${card.name}」（asOf ${card.asOf}）：数据文件 ${card.sources.length} 份，数字候选行 ${card.figureCandidates.length} 行，缺口 ${card.gaps.length} 项；详见该卡 card.md。`,
+          ...(claimIds.length === 0 ? {} : { claimIds }),
+        })
       }
     } else {
       paragraphs.push({ text: '待补：尚无公司速览卡（先运行 company_scan）。' })
@@ -358,9 +371,12 @@ export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evi
   }
   lines.push('', '## 附录：来源登记表（sources.json）', '')
   if (sources.length > 0) {
-    lines.push('| ref | 类型 | 内容形态 | 来源 | 说明 | SHA-256 |', '|---|---|---|---|---|---|')
+    lines.push('| ref | 类型 | 内容形态 | 来源 | 快照 | 说明 | SHA-256 |', '|---|---|---|---|---|---|---|')
     for (const source of sources) {
-      lines.push(`| ${source.ref} | ${sourceKindLabel(source.kind)} | ${source.contentKind ?? '全文'} | \`${reportOrigin(source.origin, industryRoot)}\` | ${source.note ?? ''} | \`${source.sha256}\` |`)
+      const origin = source.finalUrl !== undefined && source.finalUrl !== source.origin
+        ? `${reportOrigin(source.origin, industryRoot)} → ${source.finalUrl}`
+        : `\`${reportOrigin(source.origin, industryRoot)}\``
+      lines.push(`| ${source.ref} | ${sourceKindLabel(source.kind)} | ${source.contentKind ?? '全文'} | ${origin} | \`${source.contentPath ?? ''}\` | ${source.note ?? ''} | \`${source.sha256}\` |`)
     }
   } else {
     lines.push('无已登记来源。')
@@ -400,7 +416,7 @@ export interface FallbackManifest {
   /** Per-claim records (fallback never verifies, so every claim is unverified). */
   claims: Array<ReportClaim & { status: 'unverified' }>
   /** Registered sources with their provenance kind (snippet/model-note/fetched/file). */
-  sources: Array<{ ref: string; kind?: string; contentKind?: string; origin: string; note?: string; sha256: string }>
+  sources: Array<{ ref: string; kind?: string; contentKind?: string; origin: string; note?: string; sha256: string; contentPath?: string; bytes?: number; finalUrl?: string }>
   gaps: string[]
   machineCheck: string[]
   /** The bull/bear synthesis included in the multi-perspective section. */
@@ -458,6 +474,9 @@ export async function writeFallbackReport(
       ...(source.kind !== undefined ? { kind: source.kind } : {}),
       ...(source.contentKind !== undefined ? { contentKind: source.contentKind } : {}),
       ...(source.note !== undefined ? { note: source.note } : {}),
+      ...(source.contentPath !== undefined ? { contentPath: source.contentPath } : {}),
+      ...(source.bytes !== undefined ? { bytes: source.bytes } : {}),
+      ...(source.finalUrl !== undefined ? { finalUrl: source.finalUrl } : {}),
     })),
     gaps: [...gaps],
     machineCheck: [...machineCheck],

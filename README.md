@@ -12,7 +12,7 @@
 
 面向 DeepSeek Harness 的行业/公司研究领域包：四个工作区工具 + 两个方法论技能，只读公开源，只做研究支持。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.2`（2026-12-15）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -49,7 +49,7 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research 结构图：三源汇流——左侧 industry_map（chain.json + sources.json + 可选 chain.svg）、industry_track（timeline.jsonl）、company_scan（card.json + card.md）分别汇入证据登记簿（E-chain / E-timeline / E-company-&lt;slug&gt;，逐份 sha256）；industry_report 契约闸门校验区块与段落、来源与日期（sourceRef / statusAsOf / card asOf）、占位符残留与 claims→evidenceIds，并跑确定性对抗检查、可选 ctx.jobs 红方审阅与正反方；右侧双出海口：ctx.researchReport 封存（sealHash + 逐 claim 结论）或 builtin-fallback（reports/&lt;ts&gt;/report.md + manifest.json，claims unverified）；底部 versions.jsonl 账本带记录 map/scan/report 的每次落盘，读取时校验哈希、不一致即响亮失败；虚线表示 ctx.web / ctx.jobs 等运行时查找的可选缝隙">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research 结构图：三源汇流——左侧 industry_map（chain.json + sources.json + 可选 chain.svg）、industry_track（timeline.jsonl）、company_scan（card.json + card.md）分别汇入证据登记簿（E-chain / E-timeline / E-company-&lt;slug&gt;，逐份 sha256）；industry_report 契约闸门校验区块与段落、来源与日期（sourceRef / statusAsOf / card asOf）、占位符残留与 claims→evidenceIds，并跑确定性对抗检查与可选的确定性审阅/正反方笔记；右侧双出海口：ctx.researchReport 封存（sealHash + 逐 claim 结论）或 builtin-fallback（reports/&lt;ts&gt;/report.md + manifest.json，claims unverified）；底部 versions.jsonl 账本带记录 map/track/source/scan/report 的每次落盘，读取时校验哈希、不一致即响亮失败；虚线表示 ctx.web / ctx.jobs 等运行时查找的可选缝隙">
 </picture>
 
 ## 三步上手
@@ -98,13 +98,17 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 ## 核心能力
 
+- **`industry_source`** —— 明确登记一条 URL（经 `ctx.web` 抓取并保存有界快照）或工作区文件到 `sources.json`，返回稳定的 `S<n>` 引用，供 `sourceRef` / `metrics.source` 使用；`fetched-page` 来源类型由此启用。
 - **`industry_map`** —— 构建或更新产业链结构图（`chain.json`）：上/中/下游节点、边与指标槽位。带 `value` 的指标必须带 `sourceRef`；无值槽位即显式缺口。节点 `status` 断言必须带 `statusAsOf`，可选 `taxonomyCode` 必须命中内置国民经济行业分类大类表。`renderSvg: true` 时另写确定性的、按层级分层的 `chain.svg` 网络图并高亮漏斗/枢纽瓶颈。`depth` 调节 web 辅助规模。种子笔记/文件与可选 `ctx.web` 摘要登记为可引用来源（`S1`、`S2`……）。
-- **`industry_track`** —— 经官方 `ctx.web` 缝隙跟踪公开源政策/要闻：按主题检索、来源主机白/黑名单、`since` 过滤、预算内快照抓取（SHA-256 溯源哈希），追加去重写入 `timeline.jsonl`（保留上限可配）。条目可带经校验的 `evidenceCategory`；`depth` 调节来源与抓取预算。web 能力不可达时响亮失败。
-- **`company_scan`** —— 以工作区数据文件生成公司速览卡（`card.json` + `card.md`）：SHA-256 哈希、Markdown 大纲、数字候选行（每个数字可标注文件与行号），另可选 `ctx.web` 引用补充。卡片带上市状态（含 `statusAsOf`）、格式校验的 `ticker` 与带来源的价格/估值指标（各带 `source` + `asOf`）。批量模式（`companies`）隔离单个坏公司、不中断整批；`depth` 调节 web 补充规模。v1 只读文本格式（不解析 PDF）。
-- **`industry_report`** —— 汇总结构图、时间线与公司卡产出可核查报告。产出前跑确定性交付契约校验（区块、状态/价格断言、占位符残留；不通过即响亮失败，绝不交付半成品）。时间线条目按 `evidenceCategory` 分组。确定性正反方（bull/bear）合成把「有来源且带日期的数值」列为多方、「缺口与数据质量发现」列为空方，嵌入报告多视角小节，并派生 subagent job 写回 `perspectives-note.md` 入账本。挂载 `ctx.researchReport` 引擎时证据/章节/claims 提交其 `assemble` 封存并回传逐 claim 结论；缺席时内置降级路径写入版本化 `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json`（含 SHA-256 来源回溯表），并如实标注 `engine: 'builtin-fallback'`。
-- **产物版本账本** —— `industry_map` / `company_scan` / `industry_report` 每次落盘都向 `versions.jsonl` 追加一条（根相对路径 + SHA-256 + 时间戳 + 变更类型）；读取时校验哈希，不一致即响亮失败。
-- **两个方法论技能** —— `industry-research-method`（产业链拆分、供需框架、口径纪律、缺口声明纪律）与 `company-research-method`（公司研究框架、公开源清单、合规话术）。
-- **类型化 Cordis 事件** —— 每份产物落盘后发出 `industry-research/map`、`industry-research/track`、`industry-research/report`。
+- **`industry_track`** —— 经官方 `ctx.web` 缝隙跟踪公开源政策/要闻：按主题检索、显式 `urls`、RSS/Atom `feeds`、来源主机白/黑名单、`since` 过滤、预算内快照抓取（SHA-256 哈希与快照存储），按 URL 版本化合并进 `timeline.jsonl`。同 URL 内容变化会追加新版本；抓取失败不会覆盖已有快照证据。条目可带经校验的 `evidenceCategory`；`depth` 调节预算。web 能力不可达时响亮失败。
+- **`company_scan`** —— 以工作区数据文件生成公司速览卡（`card.json` + `card.md`）：SHA-256 哈希、Markdown 大纲、数字候选行（每个数字可标注文件与行号），另可选 `ctx.web` 引用补充。卡片带上市状态（含 `statusAsOf`）、格式校验的 `ticker`、可选 `industries` 标签与带来源的价格/估值指标（各带 `source` + `asOf`）。批量模式（`companies`）隔离单个坏公司、不中断整批；`depth` 调节 web 补充规模。挂载 `ctx.officeKit` 时 `.doc/.docx/.xls/.xlsx/.odt/.ods` 先转 txt/csv；PDF 仍不解析。
+- **`industry_report`** —— 汇总结构图、时间线与公司卡产出可核查报告。产出前跑确定性交付契约校验（区块、状态/价格断言、占位符残留；不通过即响亮失败，绝不交付半成品）。时间线条目按 `evidenceCategory` 分组。确定性正反方（bull/bear）合成把「有来源且带日期的数值」列为多方、「缺口与数据质量发现」列为空方，嵌入报告多视角小节，并由确定性笔记 job 写回 `perspectives-note.md` 入账本。挂载 `ctx.researchReport` 引擎时证据/章节/claims 提交其 `assemble` 封存并回传逐 claim 结论；缺席时内置降级路径写入版本化 `reports/<YYYYMMDD-HHmmss>/report.md` + `manifest.json`（含 SHA-256 来源回溯表），并如实标注 `engine: 'builtin-fallback'`。
+- **产物版本账本** —— `industry_map` / `industry_track` / `industry_source` / `company_scan` / `industry_report` 落盘的 `timeline.jsonl`、`sources.json`、种子笔记、快照、卡片与报告都会向 `versions.jsonl` 追加记录；读取时校验哈希，不一致即响亮失败。
+- **两个方法论技能（中/英双版本）** —— `industry-research-method` 与 `company-research-method` 随包提供 `skills/`（中文）与 `skills-en/`（英文）；`skillsLocale` 选择随包版本（显式 `skillsDir` 仍优先）。
+- **类型化 Cordis 事件** —— 每份产物落盘后发出 `industry-research/map`、`industry-research/track`、`industry-research/source`、`industry-research/report`。
+- **Web 工具卡片** —— Web 客户端加载包的 `dsh.client` 半后，五个工具会从持久 `presentationMeta` 渲染自定义卡片（产业链图、时间线、公司指标、报告 verdict、来源快照）。
+- **可选研究 preset** —— `presets/industry-research.patch.yml` 是可选手动 patch：禁用宿主行并把本包装进专属 Agent preset；默认不启用。
+- **只读服务与命令** —— `ctx.industryResearch` 暴露 `listIndustries` / `readArtifacts`；`/industry-research [filter]` 在命令服务存在时列出产物与缺口。
 
 两个方法论技能经标准 `skill` 工具按需加载（`加载 industry-research-method 技能`）。
 
@@ -114,17 +118,21 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 带 `chain` 调用：校验（悬空边、无来源数值、非法 tier、重复 id、status/statusAsOf、未知 `taxonomyCode`——带完整问题清单响亮失败）并落盘 `chain.json`，随后列出显式缺口槽位与瓶颈节点。不带 `chain` 调用：返回当前图、已登记来源与可选 `ctx.web` 产业链结构摘要，供模型迭代。`renderSvg: true` 时另写确定性的 `chain.svg`。`depth`（quick/standard/comprehensive）调节 web 辅助检索规模。返回与上次 `research-state.json` 相比的 `delta` 摘要。发出 `industry-research/map` 事件。
 
-#### `industry_track({ industry, topics?, since?, depth?, evidenceCategory? })`
+#### `industry_track({ industry, topics?, urls?, feeds?, since?, depth?, evidenceCategory? })`
 
-经 `ctx.web` 逐主题检索，按白/黑名单与 `since` 过滤，在调用预算内抓取页面快照（SHA-256），合并进 `timeline.jsonl`（按规范化 URL 去重，保留上限）。`depth` 调节来源/抓取预算；`evidenceCategory` 为本批条目打分类标签并按六类枚举校验。快照失败的来源以纯引用条目保留并在 `note` 中说明原因。返回与上次 `research-state.json` 相比的 `delta` 摘要。`ctx.web` 未挂载或 `offline: true` 时响亮失败并指明缺失能力。发出 `industry-research/track` 事件。
+经 `ctx.web` 逐主题检索（`topics: []` 可关闭），加入显式 `urls`，解析 RSS/Atom `feeds`，按白/黑名单与 `since` 过滤，在调用预算内抓取页面快照，保存有界正文到 `snapshots/`，把每个候选登记为 `sources.json` 来源（`fetched-page` 或明确标注的 `search-snippet`），再合并进 `timeline.jsonl`。同 URL 内容变化追加新版本。`depth` 调节预算；`evidenceCategory` 为本批条目打分类标签。`fetchFailed` 与 `searchTruncated` 如实报告抓取失败/检索截断。发出 `industry-research/track` 事件。
+
+#### `industry_source({ industry, url? | file?, title? })`
+
+把一个 URL 或工作区文件登记进该行业的 `sources.json`，返回 `S<n>` 引用与 SHA-256/字节数。URL 经 `ctx.web` 抓取并保存有界快照（`fetched-page`）；文件登记为 `workspace-file`。超过上限或提供方截断的正文如实记录，不冒充整页。URL 在 `ctx.web` 缺失/offline 时响亮失败。发出 `industry-research/source` 事件。
 
 #### `company_scan({ name | companies, dataFiles?, web?, status?, statusAsOf?, ticker?, metrics?, depth?, parallel? })`
 
-读取工作区数据文件（`.md/.txt/.csv/.tsv/.json`；v1 不解析 PDF），计算哈希，提取 Markdown 大纲与数字候选行，可选附加 `ctx.web` 引用，落盘速览卡。`status` 必须带非未来 `statusAsOf`；`ticker` 必须匹配内置格式（除非 `scan.strictTicker: false`）；每条 `metrics` 数值必须带 `source` + `asOf`。`companies`（批量）单公司失败不中断整批；`parallel: true` 且挂载 `ctx.jobs` 时按公司 fan-out 为独立 job（否则回退顺序路径并在结果 `mode` 注明）。未采纳文件带原因返回；卡片无法确立的内容一律写入显式缺口。
+读取工作区数据文件（`.md/.txt/.csv/.tsv/.json`；挂载 `ctx.officeKit` 时还包括 `.doc/.docx/.xls/.xlsx/.odt/.ods`，先转 txt/csv；PDF 不解析），计算哈希，提取 Markdown 大纲与数字候选行，可选附加 `ctx.web` 引用，落盘速览卡。`status` 必须带非未来 `statusAsOf`；`ticker` 必须匹配内置格式（除非 `scan.strictTicker: false`）；每条 `metrics` 数值必须带 `source` + `asOf`。`companies`（批量）单公司失败不中断整批；`parallel: true` 且 `ctx.jobs` 有可用 controller 时按公司 fan-out 为独立 job；否则回退顺序路径并在 `degraded` 注明原因。未采纳文件带原因返回；卡片无法确立的内容一律写入显式缺口。
 
 #### `industry_report({ industry, sections?, companies?, draft? })`
 
-组装证据（`E-chain`、`E-timeline`、`E-company-<slug>`），读取时对照 `versions.jsonl` 校验哈希（不一致响亮失败），或校验你提供的 `draft`（章节 + claims；每条 claim 的 `evidenceIds` 必须引用已登记证据），或机械自动生成草稿（有来源的指标与近期时间线条目生成 claims，按 `evidenceCategory` 分组）。产出前跑确定性交付契约校验（缺区块/占位符/无来源或无日期断言即响亮失败）。确定性对抗机器检查始终执行；挂载 `ctx.jobs` 时派生红方审阅 job 写回 `red-review-note.md`（否则 `review: skipped(jobs unavailable)`）。确定性正反方（bull/bear）合成嵌入报告多视角小节，挂载 `ctx.jobs` 时派生辩论 job 写回 `perspectives-note.md`。引擎路径：封存目录 + `sealHash` + 逐 claim 结论。降级路径：版本化 Markdown + manifest，claims 如实标记 `unverified`。发出 `industry-research/report` 事件。
+组装证据（`E-chain`、`E-timeline`、`E-company-<slug>`），读取时对照 `versions.jsonl` 校验哈希（不一致响亮失败），或校验你提供的 `draft`（章节 + claims；每条 claim 的 `evidenceIds` 必须引用已登记证据），或机械自动生成草稿（有来源的链指标、公司卡指标与近期时间线条目生成 claims，按 `evidenceCategory` 分组）。产出前跑确定性交付契约校验（缺区块/占位符/无来源或无日期断言即响亮失败）。确定性对抗机器检查始终执行；挂载 `ctx.jobs` 且有 controller 时启动确定性审阅笔记 job 写回 `red-review-note.md`（否则 `review: skipped(...)`）。确定性正反方（bull/bear）合成嵌入报告多视角小节，并由同一路径写回 `perspectives-note.md`。这些是确定性笔记 job，不是模型审阅。引擎路径：封存目录 + `sealHash` + 逐 claim 结论。降级路径：版本化 Markdown + manifest，claims 如实标记 `unverified`。发出 `industry-research/report` 事件。
 
 ### 示例
 
@@ -184,7 +192,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 <工作区>/<industryRoot>/<行业>/timeline.jsonl       industry_track
 <工作区>/<industryRoot>/<行业>/sources.json         可引用来源登记（S1、S2……）
 <工作区>/<industryRoot>/<行业>/notes/               种子笔记
-<工作区>/<industryRoot>/<行业>/red-review-note.md   industry_report（红方审阅，需 jobs）
+<工作区>/<industryRoot>/<行业>/red-review-note.md   industry_report（确定性审阅笔记，需 jobs 与 controller）
 <工作区>/<industryRoot>/<行业>/perspectives-note.md industry_report（正反方辩论，需 jobs）
 <工作区>/<industryRoot>/<行业>/reports/<ts>/        industry_report（report.md + manifest.json）
 <工作区>/<industryRoot>/companies/<公司>/card.*     company_scan
@@ -205,10 +213,11 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `sourceAllowlist` | `[]` | 跟踪来源主机白名单（空 = 全部允许）。 |
 | `sourceBlocklist` | `[]` | 跟踪来源主机黑名单（优先于白名单）。 |
 | `offline` | `false` | 离线模式：不触网，只用本地工作区数据。 |
-| `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/`。 |
+| `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/` 或 `skills-en/`。 |
+| `skillsLocale` | `zh` | 随包方法论技能的语言：`zh` 或 `en`。 |
 
 <details>
-<summary>完整配置表（13 个键）</summary>
+<summary>完整配置表（16 个键）</summary>
 
 | 键 | 默认值 | 含义 |
 |---|---|---|
@@ -219,9 +228,12 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `sourceAllowlist` | `[]` | 跟踪来源主机白名单（空 = 全部允许）。 |
 | `sourceBlocklist` | `[]` | 跟踪来源主机黑名单（优先于白名单）。 |
 | `offline` | `false` | 离线模式：不触网，只用本地工作区数据。 |
-| `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/`。 |
+| `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/` 或 `skills-en/`。 |
+| `skillsLocale` | `zh` | 随包方法论技能的语言：`zh` 或 `en`。 |
 | `track.maxResultsPerTopic` | `10` | 每个主题的 `web_search` maxResults。 |
 | `track.maxFetchesPerCall` | `10` | 每次 `industry_track` 调用的快照抓取预算。 |
+| `track.storeSnapshots` | `true` | 把抓取到的页面正文保存为有界快照。 |
+| `track.maxSnapshotBytes` | `1000000` | 单个快照的最大字节数；超过时只保留哈希。 |
 | `scan.maxFileBytes` | `1048576` | 公司数据文件的单文件读取上限（字节）。 |
 | `scan.maxFigureCandidates` | `100` | 每次公司扫描的数字候选行预算。 |
 | `scan.strictTicker` | `true` | 公司卡 ticker 必须匹配内置格式（A 股 6 位数字、美股 1–5 字母、港股 1–5 数字）；`false` 豁免格式校验。 |
@@ -255,14 +267,14 @@ profile patch 覆盖示例：
 <details>
 <summary>没挂 `ctx.web` 或 `ctx.researchReport` 会怎样？会静默失效吗？</summary>
 
-不会静默。缺少 `ctx.web` 时 `industry_track` 响亮失败并点名缺失能力；缺少 `ctx.researchReport` 时 `industry_report` 走内置降级路径，写版本化 `report.md` + `manifest.json` 并如实标注 `engine: 'builtin-fallback'`，claims 标记 `unverified`。没挂 `ctx.jobs` 时 `parallel: true` 顺序降级，红方审阅与正反方辩论分别记为 `skipped(jobs unavailable)`。
+不会静默。缺少 `ctx.web` 时 `industry_track` 响亮失败并点名缺失能力；缺少 `ctx.researchReport` 时 `industry_report` 走内置降级路径，写版本化 `report.md` + `manifest.json` 并如实标注 `engine: 'builtin-fallback'`，claims 标记 `unverified`。`ctx.jobs` 可选：注册表或 controller 缺失时 `parallel: true` 顺序降级，确定性审阅/正反方笔记记为 `skipped` 并写明原因。
 
 </details>
 
 <details>
 <summary>会和其他插件冲突吗？</summary>
 
-不会。只注入 `skills` 与 `tools`，不注册 waterfall 监听器、命令、客户端 slot 或 `webServer` 路由；`ctx.web` / `ctx.researchReport` / `ctx.jobs` 用 `ctx.get(...)` 在运行时查找而不是写进 `inject`，所以缺兄弟插件时不会把插件树停在 PENDING。逐条依据见「互操作性」。
+不会。只注入 `skills` 与 `tools`；可选服务（`ctx.web`、`ctx.researchReport`、`ctx.jobs`、`ctx.officeKit`、`ctx.commands`）在使用点查找（命令经 `ctx.inject`），缺兄弟插件时不会把插件树停在 PENDING。Web 端只为自己的五个工具名注册 keyed 工具视图和一个 locale 命名空间，不注册 waterfall 监听器或 `webServer` 路由。逐条依据见「互操作性」。
 
 </details>
 
@@ -276,7 +288,7 @@ profile patch 覆盖示例：
 <details>
 <summary>能直接读 PDF 吗？</summary>
 
-不能。v1 只读文本格式（`.md/.txt/.csv/.tsv/.json`），不解析 PDF。请先把 PDF 转成文本或 Markdown，再作为 `dataFiles` 传入。
+不能。它读取文本格式（`.md/.txt/.csv/.tsv/.json`），并在挂载 `ctx.officeKit` 时先把 `.doc/.docx/.xls/.xlsx/.odt/.ods` 转成文本/CSV；PDF 仍不解析，请先转成文本/CSV。
 
 </details>
 
@@ -291,24 +303,26 @@ profile patch 覆盖示例：
 ## 已知限制
 
 - **Cordis 事件而非会话日志事件** —— `industry-research/*` 事件是类型化 Cordis 可观测性事件，绝不追加进会话日志；持久记录是工作区产物本身；模型可见的工具结果走持久 `tool/result` 会话事件。
-- **不写 `ctx.attachment`** —— rc2 附件缝隙只接受图片（PNG/JPEG/WebP/GIF）；Markdown 报告因此保持为版本化工作区文件，工具结果中以绝对路径引用。
-- **v1 只读文本格式** —— 不解析 PDF；请用户先把 PDF 转成文本/Markdown。
-- **中文版技能** —— 随包方法论技能为中文版；英文版为后续工作。
-- **前台工具** —— `industry_track` 由 `track.maxFetchesPerCall` 与 `fetchTimeoutMs` 界定为前台任务；后台任务模式为后续工作。
-- **自动草稿是机械组装** —— 它汇总产物并把有来源的数据点生成 claims；叙述质量来自模型撰写的 `draft`。
+- **报告仍是工作区文件** —— 0.3 附件存储已支持通用文件，但报告交付仍保持版本化工作区文件并由路径引用；Web 卡片可通过宿主的文件打开能力打开。
+- **PDF 不解析** —— Word/Excel 需要可选 `ctx.officeKit`；PDF 仍需先转文本/CSV。
+- **工具描述与报告固定文案仍为中文** —— 两套技能与 Web 卡片已双语/本地化，但本版本的 tool description 与报告固定样板仍是中文。
+- **引擎路径的来源标记** —— `dsh-research-report` 会把内联工作区证据记为 `originUnverified`（字节不可变，但 origin 由调用方断言）；报告结果会带这条说明。
+- **`industry_track` 仍为前台** —— 由 `track.maxFetchesPerCall` 与 `fetchTimeoutMs` 界定；后台模式为后续工作。
+- **自动草稿是机械组装** —— 它把有来源的链/公司数值与近期时间线条目生成 claims；叙述质量来自模型撰写的 `draft`。
 
 ## 互操作性
 
 本插件只消费公开缝隙，不接管任何共享资源：
 
-- **只注入两个服务** —— `inject = ['skills', 'tools']`；`ctx.web`、`ctx.researchReport`、`ctx.jobs` 全是执行期 `ctx.get(...)` 结构查找（带形状守卫），缺任何一个都不会让插件停在 PENDING。
+- **只注入两个服务** —— `inject = ['skills', 'tools']`；`ctx.web`、`ctx.researchReport`、`ctx.jobs`、`ctx.officeKit` 都是执行期 `ctx.get(...)` 结构查找（带形状守卫）；`ctx.commands` 经 `ctx.inject` 附加，缺任何一个都不会让插件停在 PENDING。
 - **不注册监听器** —— 没有任何 waterfall 监听器，也不监听 `agent/pre-step`、`tools/post-execute` 等共享事件，因此不存在短路或饿死其他插件的可能。
-- **不抢共享命名** —— 不注册命令、客户端 slot 或 `webServer` 前缀；四个工具名（`industry_map`、`industry_track`、`company_scan`、`industry_report`）均带命名空间，不占裸名。
-- **skills 走独立 provider** —— 以 `industry-research` 为名、`includeDefaultRoots: false` 挂载，不接管也不替换全局 skills 根；`skillsDir` 非法时加载期响亮失败。
+- **不抢共享命名** —— 只注册自己的五个工具名、`tool.call.toolview` 下的 keyed 工具视图、一个 `industry-research` locale 命名空间、可选 `/industry-research` 命令与只读 `ctx.industryResearch` 服务；不占裸名、不覆盖既有行。
+- **skills 走独立 provider** —— 以 `industry-research` 为名、`includeDefaultRoots: false` 挂载，选择 `skills/` 或 `skills-en/` 版本，不接管也不替换全局 skills 根；`skillsDir` 非法时加载期响亮失败。
 - **patch 只 insert 自己** —— 组合包 patch 只插入自己那一行，从不覆写内置行的 `config`。
 - **与 `dsh-research-report` 的契约在类型侧** —— `AssembleReportRequest` 等以 type-only devDependency 引入、构建时擦除，运行时只经 `ctx.get('researchReport')` 查找；未挂载时走内置降级，绝不静默编造封存结果。
-- **与 `dsh-base`** —— `ctx.web` 由 base bundle 组合；缺失时 `industry_track` 响亮失败并给出挂载指引。
+- **与 `dsh-base`** —— `ctx.web` 由 base bundle 组合；缺失时 `industry_track` 响亮失败并给出挂载指引。可选 Office 桥需要 profile 挂载 `ctx.officeKit`；插件客户端面需要 Web profile。
 - **持续体检** —— `.github/workflows/plugin-doctor.yml` 跑插件体检；结论以工作流输出为准。
+- **可选 preset 是 patch，不是 bundle 行** —— 应用 `presets/industry-research.patch.yml` 会禁用宿主行并在新 preset 内挂载本包；它镜像 DSH 0.3.0-rc.2 的 standard preset 子插件列表，升级宿主时需复核。
 
 ## 权限与数据
 
@@ -318,11 +332,11 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1`（最近核验 2026-12-12）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2`（最近核验 2026-12-15）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
 | Node | `^24.22.3 \|\| >=26.13.1`，仅 ESM（`"type": "module"`）。 |
 | Peer 依赖 | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`，以及 `@deepseek-ai/dsh-tools`、`@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-skill-filesystem`（peer 范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`，官方 `dsh-base` bundle 均已组合）。 |
-| 平台 | 任何 DSH 可运行处；工具是纯主机端 TypeScript，无浏览器半。 |
-| 可选能力 | 执行时查找（绝不注入）：`ctx.web`（公开源检索，`dsh-base` 已组合）与 `ctx.researchReport`（兄弟插件 `dsh-research-report` 的封存引擎）。 |
+| 平台 | 任何 DSH 可运行处；主机端为 TypeScript，可选 Web 端为 lazy-CJS 卡片 bundle。 |
+| 可选能力 | 执行时查找：`ctx.web`（公开源检索）、`ctx.researchReport`（兄弟 `dsh-research-report` 封存引擎）、`ctx.jobs`（后台 job 需要 controller）、`ctx.officeKit`（Word/Excel 转换）、`ctx.commands`（经 `ctx.inject` 附加，用于 `/industry-research`）。 |
 
 ## 生态与质量
 
@@ -351,8 +365,8 @@ pnpm run pack:check
 
 | 路径 | 内容 |
 |---|---|
-| `src/` | 函数式插件入口（`index.ts`）、`config.ts`、四个工具与纯数据模型 |
-| `skills/` | 两个中文版方法论技能（`SKILL.md` 包） |
+| `src/` | 函数式插件入口（`index.ts`）、`config.ts`、五个工具、presentation 投影、可选 service/command/Office 桥与纯数据模型 |
+| `skills/`, `skills-en/` | 两个方法论技能的中文与英文版（`SKILL.md` 包） |
 | `cordis.patch.yml` | bundle 行声明，逐键内联注释 |
 | `test/` | vitest 套件（真实 Context / ToolRuntime / SkillRegistry / WebRuntime） |
 | `fixtures/` | 白酒行业教学样例（虚构，明确标注） |

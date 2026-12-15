@@ -142,6 +142,107 @@ describe('industry_track over the real web seam', () => {
     expect(value.added[0]?.note).toContain('HTTP 404')
   })
 
+  it('stores fetched bodies, registers fetched-page sources, and keeps final URLs/truncation honest', async () => {
+    const base = await setup()
+    await mountWeb(base, stubSearch([
+      { url: 'https://gov.test/policy-1', title: '政策一', publishedAt: '2026-08-01' },
+    ]), {
+      id: 'stub-final',
+      available: () => true,
+      fetch: async () => ({
+        url: 'https://gov.test/policy-1/final',
+        statusCode: 200,
+        body: { kind: 'html' as const, content: '<html><body>政策一全文</body></html>' },
+        truncated: true,
+      }),
+    })
+    const result = await callTool(base, 'industry_track', { industry: '示例' })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryTrackValue
+    const entry = value.added[0]!
+    expect(entry.sourceRef).toBe('S1')
+    expect(entry.finalUrl).toBe('https://gov.test/policy-1/final')
+    expect(entry.snapshotTruncated).toBe(true)
+    expect(entry.snapshotPath).toMatch(/^snapshots\/[0-9a-f]{64}\.html$/u)
+    expect(entry.note).toContain('截断')
+    const industryDir = join(base.workspace, 'industry-research', '示例')
+    const sources = JSON.parse(await readFile(join(industryDir, 'sources.json'), 'utf8')) as { items: Array<{ ref: string; kind: string; contentPath?: string; truncated?: boolean }> }
+    expect(sources.items[0]).toMatchObject({ ref: 'S1', kind: 'fetched-page', contentPath: entry.snapshotPath, truncated: true })
+    expect(await readFile(join(industryDir, entry.snapshotPath!), 'utf8')).toContain('政策一全文')
+    const versions = await readFile(join(base.workspace, 'industry-research', 'versions.jsonl'), 'utf8')
+    expect(versions).toContain(`示例/${entry.snapshotPath}`)
+    expect(versions).toContain('timeline.jsonl')
+    expect(versions).toContain('sources.json')
+  })
+
+  it('registers a snippet-only source for a failed fetch and surfaces truncated searches', async () => {
+    const base = await setup()
+    await mountWeb(base, {
+      id: 'stub-truncated-search',
+      available: () => true,
+      search: async () => ({
+        sources: [{ url: 'https://fail.test/x', title: '抓不到', snippet: '只有摘要', publishedAt: '2026-08-01' }],
+        truncated: true,
+      }),
+    }, stubFetch({}, new Set(['https://fail.test/x'])))
+    const result = await callTool(base, 'industry_track', { industry: '示例', topics: ['示例 政策'] })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryTrackValue
+    expect(value.searchTruncated).toHaveLength(1)
+    const entry = value.added[0]!
+    expect(entry.sourceRef).toBe('S1')
+    expect(entry.snapshotHash).toBeNull()
+    const sources = JSON.parse(await readFile(join(base.workspace, 'industry-research', '示例', 'sources.json'), 'utf8')) as { items: Array<{ kind: string; contentKind?: string }> }
+    expect(sources.items[0]).toMatchObject({ kind: 'search-snippet', contentKind: 'snippet' })
+  })
+
+  it('tracks an explicit URL without a search and extracts its page metadata', async () => {
+    const base = await setup()
+    await mountWeb(base, undefined, {
+      id: 'stub-direct-page',
+      available: () => true,
+      fetch: async (request: { url: string }) => ({
+        url: request.url,
+        statusCode: 200,
+        body: { kind: 'html' as const, content: '<title>直接页面</title><meta property="article:published_time" content="2026-08-09"><p>正文</p>' },
+        truncated: false,
+      }),
+    })
+    const result = await callTool(base, 'industry_track', { industry: '示例', topics: [], urls: ['https://a.test/direct'] })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryTrackValue
+    expect(value.added).toHaveLength(1)
+    const entry = value.added[0]!
+    expect(entry.title).toBe('直接页面')
+    expect(entry.date).toBe('2026-08-09')
+    expect(entry.sourceRef).toBe('S1')
+    expect(entry.snapshotHash).toMatch(/^[0-9a-f]{64}$/u)
+  })
+
+  it('tracks RSS entries through the same snapshot and source pipeline', async () => {
+    const base = await setup()
+    const xml = `<rss><channel>
+      <item><title>政策一</title><link>https://articles.test/1</link><pubDate>2026-08-01</pubDate></item>
+      <item><title>政策二</title><link>https://articles.test/2</link><pubDate>2026-08-02</pubDate></item>
+    </channel></rss>`
+    await mountWeb(base, undefined, {
+      id: 'stub-feed',
+      available: () => true,
+      fetch: async (request: { url: string }) => ({
+        url: request.url,
+        statusCode: 200,
+        body: { kind: 'text' as const, content: request.url === 'https://feed.test/rss' ? xml : `body of ${request.url}` },
+        truncated: false,
+      }),
+    })
+    const result = await callTool(base, 'industry_track', { industry: '示例', topics: [], feeds: ['https://feed.test/rss'] })
+    expect(result.isError).toBe(false)
+    const value = result.value as unknown as IndustryTrackValue
+    expect(value.added.map(entry => entry.title).sort()).toEqual(['政策一', '政策二'])
+    expect(value.added.every(entry => entry.snapshotHash !== null)).toBe(true)
+    expect(value.added.every(entry => entry.sourceRef !== undefined)).toBe(true)
+  })
+
   it('stamps every appended entry with the requested evidence category', async () => {
     const base = await setup()
     await mountWeb(base, stubSearch([

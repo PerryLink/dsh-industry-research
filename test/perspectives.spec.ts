@@ -115,7 +115,7 @@ describe('renderPerspectivesNote', () => {
       gaps: ['缺少产业链结构图 chain.json'],
     }
     const note = renderPerspectivesNote('示例', draft(), artifacts, evidenceIds, '2026-08-19T00:00:00.000Z')
-    expect(note).toContain('# 多视角正反方笔记（bull/bear）')
+    expect(note).toContain('# 多视角正反方笔记（确定性合成）')
     expect(note).toContain('## 多方视角（bull · 利好/支撑）')
     expect(note).toContain('## 空方视角（bear · 利空/风险）')
     expect(note).toContain('## 综合（再合成）')

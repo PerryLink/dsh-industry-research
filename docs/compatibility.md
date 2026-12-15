@@ -13,7 +13,7 @@ This file keeps no separate version matrix of its own.
 
 ## Client / host shape
 
-- `dsh.client`: absent → host-only plugin; no browser client bundle.
+- `dsh.client`: present (web) → five keyed `tool.call.toolview` cards plus the host tools/skills; host-only profiles still load the plugin without the browser face.
 
 ## Upgrade policy
 
@@ -26,9 +26,11 @@ This file keeps no separate version matrix of its own.
 - `pnpm install`
 - `pnpm run check` — aggregate gate, declared in `package.json`.
 - `pnpm test` — `vitest run`
+- The full `check` gate was run against DSH `0.3.0-rc.2` during this review; the weekly/profile Compat matrix smoke-tests `0.2.2-rc.5` (declared floor) and `0.3.0-rc.2` (latest tested).
 
 ## Known limitations
 
-- Manifest declarations only: no DSH release was installed, upgraded or downgraded
-  and run against this plugin in this pass.
-- No CI matrix tests every release admitted by the declared ranges.
+- The Compat matrix smoke-tests the declared floor and the latest tested host line; it does not test every release admitted by the ranges.
+- Tool descriptions and fixed report boilerplate remain Chinese in this version; the two methodology skills and Web cards ship in Chinese and English.
+- `industry_track` remains a foreground tool; background job mode is not implemented.
+- PDF is not text-parsed; Word/Excel require the optional `ctx.officeKit`.

@@ -42,6 +42,85 @@ export type TimelineEntry = {
   note?: string
   /** Optional evidence category; validated against {@link EVIDENCE_CATEGORIES} on write. */
   evidenceCategory?: EvidenceCategory
+  /** Final URL after redirects, when it differs from the requested URL. */
+  finalUrl?: string
+  /** Registered sources.json ref for the page or search snippet backing this entry. */
+  sourceRef?: string
+  /** Industry-root-relative stored snapshot path (when the fulfilled page was stored). */
+  snapshotPath?: string
+  /** True when the provider capped the fetched body that produced snapshotHash. */
+  snapshotTruncated?: boolean
+  /** Version number when this URL's snapshot hash changed (first entry has no version). */
+  version?: number
+  /** The previous snapshot hash this version supersedes. */
+  contentChangedFrom?: string
+  /** How the date was normalized (relative provider age, or unavailable). */
+  dateNote?: string
+}
+
+/** The normalized publication date plus a human note when it was approximated. */
+export interface NormalizedDate {
+  /** ISO-8601 date string, or null when the provider supplied nothing usable. */
+  date: string | null
+  /** True when a relative age was converted against the capture time. */
+  approximate: boolean
+  /** Explanation for an approximated/unavailable date, when any. */
+  note?: string
+}
+
+/**
+ * Normalize a provider-supplied publication value. DSH's web seam documents
+ * `publishedAt` as ISO-8601, but some search providers forward a relative
+ * `page_age` (for example "3 days ago"); filter logic must not silently treat
+ * that as an absent date, and the stored entry must say when it was derived.
+ * @param value - raw provider value.
+ * @param capturedAt - ISO-8601 capture time used as the anchor for relative ages.
+ * @returns the normalized date and any caveat.
+ */
+export function normalizePublishedAt(value: string | null | undefined, capturedAt: string): NormalizedDate {
+  const raw = value?.trim()
+  if (raw === undefined || raw.length === 0) return { date: null, approximate: false }
+  if (!Number.isNaN(Date.parse(raw))) return { date: raw, approximate: false }
+  const anchor = Date.parse(capturedAt)
+  if (Number.isNaN(anchor)) return { date: null, approximate: false, note: `date unavailable (provider gave ${JSON.stringify(raw)})` }
+  const lower = raw.toLowerCase()
+  if (lower === 'today') return { date: new Date(anchor).toISOString(), approximate: true, note: `date derived from provider page_age ${JSON.stringify(raw)}` }
+  if (lower === 'yesterday') return { date: new Date(anchor - 86_400_000).toISOString(), approximate: true, note: `date derived from provider page_age ${JSON.stringify(raw)}` }
+  const english = /^(\d+)\s*(minute|hour|day|week|month|year)s?\s+ago$/u.exec(lower)
+  const units: Record<string, number> = {
+    minute: 60_000, hour: 3_600_000, day: 86_400_000, week: 604_800_000, month: 2_592_000_000, year: 31_536_000_000,
+  }
+  if (english !== null) {
+    const amount = Number(english[1])
+    const unit = english[2]
+    const unitMs = unit === undefined ? undefined : units[unit]
+    if (Number.isFinite(amount) && unitMs !== undefined) {
+      return {
+        date: new Date(anchor - amount * unitMs).toISOString(),
+        approximate: true,
+        note: `date derived from provider page_age ${JSON.stringify(raw)}`,
+      }
+    }
+  }
+  const chinese = /^(\d+)\s*(分钟|小时|天|周|个月|月|年)前$/u.exec(raw)
+  const chineseUnits: Record<string, number> = {
+    分钟: 60_000, 小时: 3_600_000, 天: 86_400_000, 周: 604_800_000, 个月: 2_592_000_000, 月: 2_592_000_000, 年: 31_536_000_000,
+  }
+  if (chinese !== null) {
+    const amount = Number(chinese[1])
+    const unit = chinese[2]
+    const unitMs = unit === undefined ? undefined : chineseUnits[unit]
+    if (Number.isFinite(amount) && unitMs !== undefined) {
+      return {
+        date: new Date(anchor - amount * unitMs).toISOString(),
+        approximate: true,
+        note: `date derived from provider relative age ${JSON.stringify(raw)}`,
+      }
+    }
+  }
+  if (raw === '今天') return { date: new Date(anchor).toISOString(), approximate: true, note: 'date derived from provider relative age' }
+  if (raw === '昨天') return { date: new Date(anchor - 86_400_000).toISOString(), approximate: true, note: 'date derived from provider relative age' }
+  return { date: null, approximate: false, note: `unrecognized provider date ${JSON.stringify(raw)}` }
 }
 
 /** The outcome of merging a batch into the store. */
@@ -184,17 +263,31 @@ async function mergeTimelineUnlocked(path: string, batch: readonly TimelineEntry
     if (problems.length > 0) throw new Error(problems.join('；'))
   }
   const { entries } = await readTimeline(path)
-  const seen = new Set(entries.map(entry => normalizeUrl(entry.url)))
+  const latestByUrl = new Map<string, TimelineEntry>()
+  for (const entry of entries) latestByUrl.set(normalizeUrl(entry.url), entry)
   const added: TimelineEntry[] = []
   let duplicates = 0
   for (const entry of batch) {
     const key = normalizeUrl(entry.url)
-    if (seen.has(key)) {
-      duplicates += 1
+    const previous = latestByUrl.get(key)
+    if (previous !== undefined) {
+      // A missing snapshot never supersedes evidence we already have; it is
+      // just the same URL cited again without a new page snapshot.
+      if (entry.snapshotHash === null || previous.snapshotHash === entry.snapshotHash) {
+        duplicates += 1
+        continue
+      }
+      const versioned: TimelineEntry = {
+        ...entry,
+        version: (previous.version ?? 1) + 1,
+        ...(previous.snapshotHash === null ? {} : { contentChangedFrom: previous.snapshotHash }),
+      }
+      added.push(versioned)
+      latestByUrl.set(key, versioned)
       continue
     }
-    seen.add(key)
     added.push(entry)
+    latestByUrl.set(key, entry)
   }
   const merged = [...entries, ...added]
   const kept = merged.length > maxEntries ? merged.slice(merged.length - maxEntries) : merged

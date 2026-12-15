@@ -9,6 +9,9 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 
+/** The job kind this plugin registers; the DSH job registry treats it as an opaque id namespace. */
+export const RESEARCH_JOB_KIND = 'industry-research'
+
 /** Terminal outcome a producer reports through its job hooks. */
 export interface JobOutcomeLike {
   status: 'completed' | 'killed' | 'failed'
@@ -36,6 +39,11 @@ export interface JobsLike {
   start(spec: JobStartLike): string
 }
 
+/** The result of a best-effort job start. */
+export type JobStartOutcome =
+  | { readonly started: true; readonly id: string }
+  | { readonly started: false; readonly reason: string }
+
 /**
  * Structural guard for the optional background-job registry.
  *
@@ -59,4 +67,25 @@ function isJobsLike(value: unknown): value is JobsLike {
 export function lookupJobs(ctx: Context): JobsLike | undefined {
   const candidate: unknown = ctx.get('jobs')
   return isJobsLike(candidate) ? candidate : undefined
+}
+
+/**
+ * Start a job without letting an optional capability failure abort the main
+ * tool. DSH may have the registry mounted while the calling agent's
+ * composition has no job controller (`JOB_CONTROLLER_UNAVAILABLE`); the
+ * caller must degrade instead of losing the report or the scan.
+ * @param jobs - the looked-up registry.
+ * @param spec - the job to start.
+ * @returns either the job id or the reason it could not start.
+ */
+export function tryStartJob(jobs: JobsLike, spec: JobStartLike): JobStartOutcome {
+  try {
+    return { started: true, id: jobs.start(spec) }
+  } catch (error) {
+    if (error instanceof Error) {
+      const code = (error as { code?: unknown }).code
+      return { started: false, reason: typeof code === 'string' && code.length > 0 ? `${code}: ${error.message}` : error.message }
+    }
+    return { started: false, reason: String(error) }
+  }
 }

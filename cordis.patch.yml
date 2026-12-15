@@ -29,6 +29,8 @@
         offline: false
         # Explicit skills root override; empty = the packaged skills/ edition.
         # skillsDir: ''
+        # Packaged methodology-skill language when skillsDir is unset.
+        skillsLocale: zh
         # Public-source tracking bounds.
         track:
           # web_search maxResults per topic.
@@ -36,6 +38,12 @@
           # Maximum snapshot fetches per industry_track call (rest stay
           # citation-only entries without a snapshot hash).
           maxFetchesPerCall: 10
+          # Store fetched page bodies as bounded content-addressed snapshots
+          # (sources.json records the contentPath).
+          storeSnapshots: true
+          # Maximum UTF-8 bytes of one page body to store; larger bodies keep
+          # only their SHA-256 and a note.
+          maxSnapshotBytes: 1000000
         # Company scan bounds.
         scan:
           # Maximum bytes read per user-supplied data file.

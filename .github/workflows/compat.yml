@@ -54,7 +54,7 @@ jobs:
       # the other line's result.
       fail-fast: false
       matrix:
-        dsh: ['0.2.2-rc.5', '0.2.3-alpha.4']
+        dsh: ['0.2.2-rc.5', '0.3.0-rc.2']
     steps:
       - uses: actions/checkout@v7
 
