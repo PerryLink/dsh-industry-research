@@ -11,7 +11,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { mountBase, mountEngine, mountFailingJobs, mountJobs, mountPlugin, callTool, unmountBase, type BaseHarness } from './harness.ts'
-import { autoDraft, validateDeliveryContract } from '../src/report.ts'
+import { autoDraft, renderFallbackMarkdown, validateDeliveryContract } from '../src/report.ts'
 import type { LoadedArtifacts, ReportDraft } from '../src/report.ts'
 import type { AssembleReportRequest } from '../src/engine-bridge.ts'
 import type { IndustryReportValue } from '../src/tools/report.ts'
@@ -425,5 +425,20 @@ describe('industry_report red-team review', () => {
     expect(value.perspectives.mode).toBe('skipped')
     if (value.review.mode === 'skipped') expect(value.review.note).toContain('JOB_CONTROLLER_UNAVAILABLE')
     expect(value.reportPath).not.toBeNull()
+  })
+})
+
+describe('reportLocale', () => {
+  it('renders English fixed report boilerplate while keeping the default Chinese path', () => {
+    const artifacts: LoadedArtifacts = { cards: [], sources: [], gaps: [] }
+    const draft = autoDraft('示例', artifacts, ['overview', 'gaps'], 'en')
+    expect(draft.title).toBe('示例 Industry Research Report')
+    expect(draft.sections[0]?.heading).toBe('Overview')
+    expect(draft.sections[0]?.paragraphs[0]?.text).toContain('This report summarizes')
+    const markdown = renderFallbackMarkdown('示例', draft, [], '2026-08-19T00:00:00.000Z', [], { bull: [], bear: [] }, [], undefined, 'en')
+    expect(markdown).toContain('Research only, not investment advice')
+    expect(markdown).toContain('## Appendix: source traceability')
+    expect(markdown).toContain('## Appendix: claims (builtin-fallback, unverified)')
+    expect(markdown).not.toContain('仅供研究')
   })
 })

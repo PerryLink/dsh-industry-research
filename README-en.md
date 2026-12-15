@@ -215,9 +215,10 @@ Most-used keys:
 | `offline` | `false` | Offline mode: never touch `ctx.web`; local workspace data only. |
 | `skillsDir` | _(unset)_ | Explicit skills root override; defaults to the packaged `skills/`. |
 | `skillsLocale` | `zh` | Packaged methodology-skill language: `zh` or `en`. |
+| `reportLocale` | `zh` | Report fixed boilerplate (title, sections, appendices, disclaimer) language: `zh` or `en`. |
 
 <details>
-<summary>Full configuration table (16 keys)</summary>
+<summary>Full configuration table (17 keys)</summary>
 
 | Key | Default | Description |
 |---|---|---|
@@ -230,6 +231,7 @@ Most-used keys:
 | `offline` | `false` | Offline mode: never touch `ctx.web`; local workspace data only. |
 | `skillsDir` | _(unset)_ | Explicit skills root override; defaults to the packaged `skills/`. |
 | `skillsLocale` | `zh` | Packaged methodology-skill language: `zh` or `en`. |
+| `reportLocale` | `zh` | Report fixed boilerplate (title, sections, appendices, disclaimer) language: `zh` or `en`. |
 | `track.maxResultsPerTopic` | `10` | `web_search` maxResults per topic. |
 | `track.maxFetchesPerCall` | `10` | Snapshot-fetch budget per `industry_track` call. |
 | `track.storeSnapshots` | `true` | Store fetched page bodies as bounded snapshots. |
@@ -305,7 +307,7 @@ No. It reads text formats (`.md/.txt/.csv/.tsv/.json`) and, with `ctx.officeKit`
 - **Cordis events, not session-log events** — `industry-research/*` events are typed Cordis observability events and are never appended to the session log; the durable record is the workspace artifacts themselves, and model-visible tool results ride the durable `tool/result` session event.
 - **Reports stay workspace files** — the 0.3 attachment store accepts generic files, but report delivery remains versioned workspace files referenced by path; the Web card can open them through the host file opener.
 - **PDF is not text-parsed** — Word/Excel need the optional `ctx.officeKit`; PDF still has to be converted to text/CSV first.
-- **Tool copy and report boilerplate are Chinese** — both skill editions ship, and Web cards are localized, but tool descriptions and fixed report boilerplate are Chinese in this version.
+- **Tool descriptions and tool-result rendering are Chinese** — both skill editions ship, report boilerplate follows `reportLocale`, and Web cards are localized; tool descriptions, tool-result renders, adversarial findings, perspective points, and source data keep their source language.
 - **Engine path provenance** — `dsh-research-report` records inline workspace evidence as `originUnverified` (the bytes are immutable, but the origin is asserted by the caller); the report result carries that note.
 - **The auto-draft is mechanical** — it turns sourced chain/card values and recent timeline entries into claims; narrative quality comes from model-authored `draft`s.
 

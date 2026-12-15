@@ -314,7 +314,7 @@ export function buildIndustryReportTool(ctx: Context, config: ResolvedConfig) {
         }
       } else {
         const sections = (args.sections ?? [...AUTO_SECTIONS]) as AutoSection[]
-        draft = autoDraft(name, artifacts, sections)
+        draft = autoDraft(name, artifacts, sections, config.reportLocale)
       }
 
       // Delivery contract (blue baseline): no half-assembled report is ever emitted.
@@ -418,7 +418,7 @@ export function buildIndustryReportTool(ctx: Context, config: ResolvedConfig) {
         const reportsDir = reportsDirOf(dir)
         const dirName = reportDirName(new Date(), candidate => existsSync(join(reportsDir, candidate)))
         const reportDir = join(reportsDir, dirName)
-        const { reportPath, manifestPath } = await writeFallbackReport(reportDir, name, draft, evidence, artifacts.gaps, generatedAt, machineCheck, synthesis, artifacts.sources, root)
+        const { reportPath, manifestPath } = await writeFallbackReport(reportDir, name, draft, evidence, artifacts.gaps, generatedAt, machineCheck, synthesis, artifacts.sources, root, config.reportLocale)
         await recordVersion(versionsPath, rootRelative(root, reportPath), await readFile(reportPath, 'utf8'), generatedAt)
         await recordVersion(versionsPath, rootRelative(root, manifestPath), await readFile(manifestPath, 'utf8'), generatedAt)
         value = {

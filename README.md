@@ -215,9 +215,10 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `offline` | `false` | 离线模式：不触网，只用本地工作区数据。 |
 | `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/` 或 `skills-en/`。 |
 | `skillsLocale` | `zh` | 随包方法论技能的语言：`zh` 或 `en`。 |
+| `reportLocale` | `zh` | 报告固定样板（标题、章节、附录、免责声明）的语言：`zh` 或 `en`。 |
 
 <details>
-<summary>完整配置表（16 个键）</summary>
+<summary>完整配置表（17 个键）</summary>
 
 | 键 | 默认值 | 含义 |
 |---|---|---|
@@ -230,6 +231,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 | `offline` | `false` | 离线模式：不触网，只用本地工作区数据。 |
 | `skillsDir` | _(未设置)_ | 显式 skills 根目录覆盖；缺省用随包 `skills/` 或 `skills-en/`。 |
 | `skillsLocale` | `zh` | 随包方法论技能的语言：`zh` 或 `en`。 |
+| `reportLocale` | `zh` | 报告固定样板（标题、章节、附录、免责声明）的语言：`zh` 或 `en`。 |
 | `track.maxResultsPerTopic` | `10` | 每个主题的 `web_search` maxResults。 |
 | `track.maxFetchesPerCall` | `10` | 每次 `industry_track` 调用的快照抓取预算。 |
 | `track.storeSnapshots` | `true` | 把抓取到的页面正文保存为有界快照。 |
@@ -305,7 +307,7 @@ profile patch 覆盖示例：
 - **Cordis 事件而非会话日志事件** —— `industry-research/*` 事件是类型化 Cordis 可观测性事件，绝不追加进会话日志；持久记录是工作区产物本身；模型可见的工具结果走持久 `tool/result` 会话事件。
 - **报告仍是工作区文件** —— 0.3 附件存储已支持通用文件，但报告交付仍保持版本化工作区文件并由路径引用；Web 卡片可通过宿主的文件打开能力打开。
 - **PDF 不解析** —— Word/Excel 需要可选 `ctx.officeKit`；PDF 仍需先转文本/CSV。
-- **工具描述与报告固定文案仍为中文** —— 两套技能与 Web 卡片已双语/本地化，但本版本的 tool description 与报告固定样板仍是中文。
+- **工具描述与工具结果渲染仍为中文** —— 两套技能随包、报告固定样板跟随 `reportLocale`、Web 卡片已本地化；tool description、工具结果渲染、对抗检查发现、正反方观点与来源数据仍保留源语言。
 - **引擎路径的来源标记** —— `dsh-research-report` 会把内联工作区证据记为 `originUnverified`（字节不可变，但 origin 由调用方断言）；报告结果会带这条说明。
 - **自动草稿是机械组装** —— 它把有来源的链/公司数值与近期时间线条目生成 claims；叙述质量来自模型撰写的 `draft`。
 

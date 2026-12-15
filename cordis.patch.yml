@@ -31,6 +31,8 @@
         # skillsDir: ''
         # Packaged methodology-skill language when skillsDir is unset.
         skillsLocale: zh
+        # Fixed report boilerplate language (headings, appendices, disclaimer).
+        reportLocale: zh
         # Public-source tracking bounds.
         track:
           # web_search maxResults per topic.

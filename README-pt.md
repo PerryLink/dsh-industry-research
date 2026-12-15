@@ -212,9 +212,10 @@ Chaves mais usadas:
 | `offline` | `false` | Modo offline: nunca toca o `ctx.web`; só dados locais do workspace. |
 | `skillsDir` | _(não definido)_ | Raiz explícita de skills; por padrão, o `skills/` empacotado. |
 | `skillsLocale` | `zh` | Idioma das skills empacotadas: `zh` ou `en`. |
+| `reportLocale` | `zh` | Idioma do texto fixo do relatório (título, seções, apêndices, aviso): `zh` ou `en`. |
 
 <details>
-<summary>Tabela completa de configuração (16 chaves)</summary>
+<summary>Tabela completa de configuração (17 chaves)</summary>
 
 | Chave | Padrão | Descrição |
 |---|---|---|
@@ -227,6 +228,7 @@ Chaves mais usadas:
 | `offline` | `false` | Modo offline: nunca toca o `ctx.web`; só dados locais do workspace. |
 | `skillsDir` | _(não definido)_ | Raiz explícita de skills; por padrão, o `skills/` empacotado. |
 | `skillsLocale` | `zh` | Idioma das skills empacotadas: `zh` ou `en`. |
+| `reportLocale` | `zh` | Idioma do texto fixo do relatório (título, seções, apêndices, aviso): `zh` ou `en`. |
 | `track.maxResultsPerTopic` | `10` | `web_search` maxResults por tema. |
 | `track.maxFetchesPerCall` | `10` | Orçamento de capturas por chamada de `industry_track`. |
 | `track.storeSnapshots` | `true` | Guardar o corpo das páginas baixadas como instantâneos limitados. |
@@ -300,22 +302,22 @@ Não. Lê formatos de texto (`.md/.txt/.csv/.tsv/.json`) e, com `ctx.officeKit`,
 ## Limitações conhecidas
 
 - **Eventos Cordis, não eventos do log de sessão** — os eventos `industry-research/*` são eventos de observabilidade Cordis tipados e nunca são anexados ao log da sessão; o registro durável são os artefatos do workspace, e os resultados de ferramenta visíveis ao modelo viajam no evento durável `tool/result`.
-- **Sem escrita em `ctx.attachment`** — a costura de anexos do rc2 só aceita imagens (PNG/JPEG/WebP/GIF); relatórios Markdown continuam como arquivos versionados do workspace, referenciados por caminho absoluto no resultado da ferramenta.
+- **Relatórios continuam arquivos do workspace** — o armazenamento de anexos 0.3 aceita arquivos genéricos, mas a entrega de relatórios continua sendo arquivos versionados referenciados por caminho; o cartão Web pode abri-los.
 - **PDF não é parseado** — Word/Excel precisam de `ctx.officeKit`; PDF deve ser convertido antes para texto/CSV.
-- **Skills em edição chinesa** — os skills de metodologia empacotados vêm em chinês; a edição em inglês é trabalho futuro.
-- **O rascunho automático é mecânico** — resume artefatos e transforma pontos de dados com fonte em claims; a qualidade narrativa vem dos `draft`s escritos pelo modelo.
+- **Descrições de ferramentas e renderização de resultados em chinês** — ambas as edições de skills e os cartões Web estão localizados, e o texto fixo do relatório segue `reportLocale`; descrições, renderização de resultados, achados adversariais, perspectivas e dados de origem mantêm o idioma de origem.
+- **O rascunho automático é mecânico** — transforma valores com fonte da cadeia e dos cartões e entradas recentes da linha do tempo em claims; a qualidade narrativa vem dos `draft` escritos pelo modelo.
 
 ## Interoperabilidade com outros plugins DSH
 
 O plugin só consome costuras públicas e não assume nenhum recurso compartilhado:
 
-- **Apenas dois serviços injetados** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport` e `ctx.jobs` são buscas estruturais `ctx.get(...)` em tempo de execução (com guardas de forma), então a ausência de um nunca deixa o plugin em PENDING.
+- **Apenas dois serviços injetados** — `inject = ['skills', 'tools']`; `ctx.web`, `ctx.researchReport`, `ctx.jobs` e `ctx.officeKit` são buscas estruturais `ctx.get(...)` em tempo de execução; `ctx.commands` é anexado via `ctx.inject`, então a ausência de um nunca deixa o plugin em PENDING.
 - **Sem listeners** — não há listener waterfall nem assinatura de eventos compartilhados como `agent/pre-step` ou `tools/post-execute`, portanto não há como curto-circuitar ou sufocar outro plugin.
 - **Sem tomar nomes** — registra seus cinco nomes de ferramenta, uma view keyed em `tool.call.toolview`, um namespace de locale `industry-research`, um comando opcional `/industry-research` e o serviço somente leitura `ctx.industryResearch`; não ocupa nomes nus nem linhas existentes.
 - **Skills com provider dedicado** — monta como `industry-research` com `includeDefaultRoots: false`, usando `skills/` ou `skills-en/`; não assume nem substitui a raiz global de skills; um `skillsDir` inválido falha em voz alta na carga.
 - **O patch só insere a si mesmo** — o patch do bundle insere a própria linha e nunca sobrescreve o `config` de uma linha embutida.
 - **O contrato com o `dsh-research-report` é de tipos** — `AssembleReportRequest` e companhia entram como devDependency type-only, apagada no build; em tempo de execução só se busca `ctx.get('researchReport')`, e sem ele roda o fallback embutido: resultados selados nunca são inventados.
-- **Com o `dsh-base`** — o `ctx.web` é composto pelo bundle base; quando falta, o `industry_track` falha em voz alta com orientação de montagem.
+- **Com o `dsh-base`** — o `ctx.web` é composto pelo bundle base; quando falta, o `industry_track` falha em voz alta com orientação de montagem. A ponte Office opcional precisa de `ctx.officeKit`; a face cliente precisa de um perfil Web.
 - **Atualização agendada usa o scheduler do host** — o plugin não registra temporizadores; use a capacidade schedule do host para executar um prompt que chame `industry_track` com `urls`/`feeds` explícitos. Veja [docs/scheduling.md](docs/scheduling.md).
 - **Verificações contínuas** — o `.github/workflows/plugin-doctor.yml` roda o doctor de plugins; o veredicto é o que esse workflow reportar.
 

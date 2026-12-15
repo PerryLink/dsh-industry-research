@@ -212,9 +212,10 @@ Claves más usadas:
 | `offline` | `false` | Modo offline: nunca toca `ctx.web`; solo datos locales del workspace. |
 | `skillsDir` | _(sin definir)_ | Raíz explícita de skills; por defecto, el `skills/` empaquetado. |
 | `skillsLocale` | `zh` | Idioma de las skills empaquetadas: `zh` o `en`. |
+| `reportLocale` | `zh` | Idioma del texto fijo del informe (título, secciones, apéndices, descargo): `zh` o `en`. |
 
 <details>
-<summary>Tabla completa de configuración (16 claves)</summary>
+<summary>Tabla completa de configuración (17 claves)</summary>
 
 | Clave | Valor por defecto | Descripción |
 |---|---|---|
@@ -227,6 +228,7 @@ Claves más usadas:
 | `offline` | `false` | Modo offline: nunca toca `ctx.web`; solo datos locales del workspace. |
 | `skillsDir` | _(sin definir)_ | Raíz explícita de skills; por defecto, el `skills/` empaquetado. |
 | `skillsLocale` | `zh` | Idioma de las skills empaquetadas: `zh` o `en`. |
+| `reportLocale` | `zh` | Idioma del texto fijo del informe (título, secciones, apéndices, descargo): `zh` o `en`. |
 | `track.maxResultsPerTopic` | `10` | `web_search` maxResults por tema. |
 | `track.maxFetchesPerCall` | `10` | Presupuesto de capturas por llamada a `industry_track`. |
 | `track.storeSnapshots` | `true` | Guardar el cuerpo de las páginas descargadas como instantáneas acotadas. |
@@ -302,7 +304,7 @@ No. Lee formatos de texto (`.md/.txt/.csv/.tsv/.json`) y, con `ctx.officeKit`, c
 - **Eventos Cordis, no eventos del log de sesión** — los eventos `industry-research/*` son eventos de observabilidad Cordis tipados y nunca se anexan al log de la sesión; el registro durable son los artefactos del workspace, y los resultados de herramienta visibles para el modelo viajan en el evento durable `tool/result`.
 - **Los informes siguen siendo archivos del workspace** — el almacén de adjuntos 0.3 acepta archivos genéricos, pero la entrega de informes sigue siendo archivos versionados referenciados por ruta; la tarjeta Web puede abrirlos.
 - **PDF no se parsea** — Word/Excel necesitan `ctx.officeKit`; PDF debe convertirse antes a texto/CSV.
-- **Descripciones de herramientas y texto fijo de informes en chino** — ambas ediciones de skills y las tarjetas Web están localizadas, pero esas cadenas siguen en chino.
+- **Descripciones de herramientas y render de resultados en chino** — ambas ediciones de skills y las tarjetas Web están localizadas, y el texto fijo del informe sigue `reportLocale`; descripciones, render de resultados, hallazgos adversariales, perspectivas y datos de origen conservan su idioma.
 - **Procedencia del motor** — `dsh-research-report` marca la evidencia inline del workspace como `originUnverified` (los bytes son inmutables, pero el origen lo afirma el llamador); el resultado del informe lo indica.
 - **El borrador automático es mecánico** — convierte valores con fuente de cadena y tarjetas y entradas recientes de la línea de tiempo en claims; la calidad narrativa viene de los `draft` escritos por el modelo.
 

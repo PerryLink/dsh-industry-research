@@ -114,6 +114,12 @@ export type CompanyCard = {
 
 /** The research-only disclaimer text shared by cards and reports. */
 export const DISCLAIMER = '仅供研究，不构成投资建议'
+export const DISCLAIMER_EN = 'Research only, not investment advice'
+
+/** Fixed disclaimer in the requested report/boilerplate language. */
+export function disclaimerOf(locale: 'zh' | 'en'): string {
+  return locale === 'en' ? DISCLAIMER_EN : DISCLAIMER
+}
 
 /** Maximum length of one surfaced figure-candidate line. */
 const FIGURE_LINE_CAP = 200

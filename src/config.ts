@@ -50,6 +50,8 @@ export interface Config {
   skillsDir?: string
   /** Packaged methodology-skill language when `skillsDir` is not set. */
   skillsLocale?: 'zh' | 'en'
+  /** Fixed report boilerplate language (headings, disclaimer, appendices). */
+  reportLocale?: 'zh' | 'en'
   track?: TrackConfig
   scan?: ScanConfig
 }
@@ -65,6 +67,7 @@ export interface ResolvedConfig {
   readonly offline: boolean
   readonly skillsDir: string | undefined
   readonly skillsLocale: 'zh' | 'en'
+  readonly reportLocale: 'zh' | 'en'
   readonly track: {
     readonly maxResultsPerTopic: number
     readonly maxFetchesPerCall: number
@@ -89,6 +92,7 @@ export const Config: z<Config> = z.object({
   offline: z.boolean().default(false),
   skillsDir: z.string(),
   skillsLocale: z.union(['zh', 'en']).default('zh'),
+  reportLocale: z.union(['zh', 'en']).default('zh'),
   track: z.object({
     maxResultsPerTopic: z.number().default(10),
     maxFetchesPerCall: z.number().default(10),
@@ -148,6 +152,10 @@ export function resolveConfig(config: Config = {}): ResolvedConfig {
   if (skillsLocale !== 'zh' && skillsLocale !== 'en') {
     throw new TypeError(`skillsLocale must be "zh" or "en", got ${JSON.stringify(skillsLocale)}`)
   }
+  const reportLocale = config.reportLocale ?? 'zh'
+  if (reportLocale !== 'zh' && reportLocale !== 'en') {
+    throw new TypeError(`reportLocale must be "zh" or "en", got ${JSON.stringify(reportLocale)}`)
+  }
 
   const maxResultsPerTopic = config.track?.maxResultsPerTopic ?? 10
   assertPositiveInt('track.maxResultsPerTopic', maxResultsPerTopic)
@@ -173,6 +181,7 @@ export function resolveConfig(config: Config = {}): ResolvedConfig {
     offline: config.offline ?? false,
     skillsDir,
     skillsLocale,
+    reportLocale,
     track: { maxResultsPerTopic, maxFetchesPerCall, storeSnapshots, maxSnapshotBytes },
     scan: { maxFileBytes, maxFigureCandidates, strictTicker },
   }

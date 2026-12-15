@@ -31,5 +31,5 @@ This file keeps no separate version matrix of its own.
 ## Known limitations
 
 - The Compat matrix smoke-tests the declared floor and the latest tested host line; it does not test every release admitted by the ranges.
-- Tool descriptions and fixed report boilerplate remain Chinese in this version; the two methodology skills and Web cards ship in Chinese and English.
+- Report boilerplate follows `reportLocale`; tool descriptions, tool-result rendering, adversarial findings, perspective points, and source data remain in their source language. The two methodology skills and Web cards ship in Chinese and English.
 - PDF is not text-parsed; Word/Excel require the optional `ctx.officeKit`.

@@ -14,10 +14,12 @@ import type { ChainMap } from './chain.ts'
 import { EVIDENCE_CATEGORIES, type EvidenceCategory } from './timeline.ts'
 import type { TimelineEntry } from './timeline.ts'
 import type { CompanyCard } from './company.ts'
-import { DISCLAIMER } from './company.ts'
+import { disclaimerOf } from './company.ts'
 import { sha256Of } from './sources.ts'
 import type { SourceEntry } from './sources.ts'
-import { citationLabel, findSource, resolveCitation, sourceKindLabel } from './provenance.ts'
+import { reportText } from './report-text.ts'
+import type { ReportLocale } from './report-text.ts'
+import { citationLabel, findSource, resolveCitation } from './provenance.ts'
 import { rootRelative } from './versions.ts'
 import type { EvidenceInput, ReportSectionInput } from './engine-bridge.ts'
 import type { PerspectivesSynthesis } from './perspectives.ts'
@@ -204,22 +206,24 @@ export function validateDeliveryContract(draft: ReportDraft, artifacts: LoadedAr
  * @param industry - the industry display name.
  * @param artifacts - the loaded artifacts.
  * @param sections - which standard sections to include (default all).
+ * @param locale - fixed boilerplate language (default zh).
  * @returns the auto-built draft.
  */
-export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections: readonly AutoSection[] = [...AUTO_SECTIONS]): ReportDraft {
+export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections: readonly AutoSection[] = [...AUTO_SECTIONS], locale: ReportLocale = 'zh'): ReportDraft {
+  const R = reportText(locale)
   const wanted = new Set<string>(sections)
   const claims: ReportClaim[] = []
   const draftSections: ReportSectionInput[] = []
 
   if (wanted.has('overview')) {
     const presence = [
-      artifacts.chain !== undefined ? `产业链结构图：${artifacts.chain.map.nodes.length} 节点 / ${artifacts.chain.map.edges.length} 边` : '产业链结构图：缺失',
-      artifacts.timeline !== undefined ? `政策与动态：${artifacts.timeline.entries.length} 条` : '政策与动态：无',
-      `公司速览卡：${artifacts.cards.length} 张`,
+      artifacts.chain !== undefined ? R.chainPresence(artifacts.chain.map.nodes.length, artifacts.chain.map.edges.length) : R.chainMissing,
+      artifacts.timeline !== undefined ? R.timelinePresence(artifacts.timeline.entries.length) : R.timelineMissing,
+      R.cardsPresence(artifacts.cards.length),
     ]
     draftSections.push({
-      heading: '概览',
-      paragraphs: [{ text: `本报告汇总「${industry}」行业研究工作区内的已有材料：${presence.join('；')}。所有数值均以来源回溯表中的证据为准，缺口见文末清单。` }],
+      heading: R.headings.overview,
+      paragraphs: [{ text: R.overview(industry, presence.join(R.presenceSeparator)) }],
     })
   }
 
@@ -229,14 +233,14 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
       const map = artifacts.chain.map
       for (const tier of ['upstream', 'midstream', 'downstream'] as const) {
         const names = map.nodes.filter(node => node.tier === tier).map(node => node.name)
-        paragraphs.push({ text: `${tier}：${names.length > 0 ? names.join('、') : '（无节点）'}` })
+        paragraphs.push({ text: `${R.tier(tier)}: ${names.length > 0 ? names.join(locale === 'en' ? ', ' : '、') : R.noNodes}` })
       }
       const edgeText = map.edges.map(edge => {
         const from = map.nodes.find(node => node.id === edge.from)?.name ?? edge.from
         const to = map.nodes.find(node => node.id === edge.to)?.name ?? edge.to
-        return `${from} → ${to}${edge.note !== undefined ? `（${edge.note}）` : ''}`
+        return R.edge(from, to, edge.note)
       })
-      if (edgeText.length > 0) paragraphs.push({ text: `链上关系：${edgeText.join('；')}` })
+      if (edgeText.length > 0) paragraphs.push({ text: R.chainRelations(edgeText.join(R.presenceSeparator)) })
       const metricClaims: string[] = []
       for (const node of map.nodes) {
         node.metrics.forEach((metric, index) => {
@@ -246,21 +250,21 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
           const sourceLabel = citationLabel(findSource(artifacts.sources, metric.sourceRef), metric.sourceRef)
           claims.push({
             id,
-            text: `${node.name} 的 ${metric.key} 为 ${metric.value}${metric.unit === '%' ? '（单位：%）' : (metric.unit ?? '')}（截至 ${metric.asOf}，来源 ${sourceLabel}）`,
+            text: R.chainMetricClaim(node.name, metric.key, metric.value, metric.unit, metric.asOf, sourceLabel),
             evidenceIds: ['E-chain'],
           })
           metricClaims.push(id)
         })
       }
       if (metricClaims.length > 0) {
-        paragraphs.push({ text: '链上关键指标见 claims 清单（逐条绑定来源证据）。', claimIds: metricClaims })
+        paragraphs.push({ text: R.chainMetricsIntro, claimIds: metricClaims })
       } else {
-        paragraphs.push({ text: '链上暂无有来源的指标数值（均为待补槽位）。' })
+        paragraphs.push({ text: R.chainNoMetrics })
       }
     } else {
-      paragraphs.push({ text: '待补：尚无产业链结构图（先运行 industry_map）。' })
+      paragraphs.push({ text: R.chainPending })
     }
-    draftSections.push({ heading: '产业链结构', paragraphs })
+    draftSections.push({ heading: R.headings.chain, paragraphs })
   }
 
   if (wanted.has('timeline')) {
@@ -271,21 +275,21 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
       for (const category of [...EVIDENCE_CATEGORIES, null] as readonly (EvidenceCategory | null)[]) {
         const group = recent.filter(entry => (entry.evidenceCategory ?? null) === category)
         if (group.length === 0) continue
-        paragraphs.push({ text: `类别「${category === null ? '未分类' : category}」：` })
+        paragraphs.push({ text: R.timelineCategory(category) })
         for (const entry of group) {
           const id = `C-timeline-${claimIndex}`
           claimIndex += 1
-          claims.push({ id, text: `${entry.date ?? '日期未知'}：${entry.title}（来源 ${entry.url}）`, evidenceIds: ['E-timeline'] })
-          paragraphs.push({ text: `${entry.date ?? '日期未知'} — ${entry.title}`, claimIds: [id] })
+          claims.push({ id, text: R.timelineClaim(entry.date, entry.title, entry.url), evidenceIds: ['E-timeline'] })
+          paragraphs.push({ text: R.timelineParagraph(entry.date, entry.title), claimIds: [id] })
         }
       }
       if (artifacts.timeline.entries.length > recent.length) {
-        paragraphs.push({ text: `（时间线共 ${artifacts.timeline.entries.length} 条，此处仅列最近 ${recent.length} 条。）` })
+        paragraphs.push({ text: R.timelineMore(artifacts.timeline.entries.length, recent.length) })
       }
     } else {
-      paragraphs.push({ text: '待补：尚无政策与动态条目（先运行 industry_track）。' })
+      paragraphs.push({ text: R.timelinePending })
     }
-    draftSections.push({ heading: '政策与动态', paragraphs })
+    draftSections.push({ heading: R.headings.timeline, paragraphs })
   }
 
   if (wanted.has('companies')) {
@@ -297,32 +301,32 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
           const id = `C-card-${card.slug}-${index}`
           claims.push({
             id,
-            text: `「${card.name}」的 ${metric.key} 为 ${metric.value}${metric.unit === '%' ? '（单位：%）' : (metric.unit ?? '')}（截至 ${metric.asOf}，来源 ${metric.source}）`,
+            text: R.companyMetricClaim(card.name, metric.key, metric.value, metric.unit, metric.asOf, metric.source),
             evidenceIds: [`E-company-${card.slug}`],
           })
           claimIds.push(id)
         }
         paragraphs.push({
-          text: `「${card.name}」（asOf ${card.asOf}）：数据文件 ${card.sources.length} 份，数字候选行 ${card.figureCandidates.length} 行，缺口 ${card.gaps.length} 项；详见该卡 card.md。`,
+          text: R.companyParagraph(card.name, card.asOf, card.sources.length, card.figureCandidates.length, card.gaps.length),
           ...(claimIds.length === 0 ? {} : { claimIds }),
         })
       }
     } else {
-      paragraphs.push({ text: '待补：尚无公司速览卡（先运行 company_scan）。' })
+      paragraphs.push({ text: R.companyPending })
     }
-    draftSections.push({ heading: '公司速览', paragraphs })
+    draftSections.push({ heading: R.headings.companies, paragraphs })
   }
 
   if (wanted.has('gaps')) {
     draftSections.push({
-      heading: '缺口与待补',
+      heading: R.headings.gaps,
       paragraphs: artifacts.gaps.length > 0
         ? artifacts.gaps.map(gap => ({ text: gap }))
-        : [{ text: '本次组装未发现材料级缺口（指标级待补见产业链结构一节）。' }],
+        : [{ text: R.gapsEmpty }],
     })
   }
 
-  const title = `${industry} 行业研究报告`
+  const title = R.title(industry)
   return { title, sections: draftSections, claims }
 }
 
@@ -339,14 +343,15 @@ export function autoDraft(industry: string, artifacts: LoadedArtifacts, sections
  * @param perspectives - the bull/bear synthesis for the multi-perspective section.
  * @param sources - registered sources rendered as the provenance appendix.
  * @param industryRoot - when supplied, absolute local source paths render root-relative.
+ * @param locale - fixed boilerplate language (default zh).
  * @returns the Markdown text.
  */
-export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evidence: readonly EvidenceInput[], generatedAt: string, machineCheck: readonly string[] = [], perspectives: PerspectivesSynthesis = { bull: [], bear: [] }, sources: readonly SourceEntry[] = [], industryRoot?: string): string {
+export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evidence: readonly EvidenceInput[], generatedAt: string, machineCheck: readonly string[] = [], perspectives: PerspectivesSynthesis = { bull: [], bear: [] }, sources: readonly SourceEntry[] = [], industryRoot?: string, locale: ReportLocale = 'zh'): string {
+  const R = reportText(locale)
   const lines: string[] = [
     `# ${draft.title}`,
     '',
-    `> ${DISCLAIMER}。`,
-    `> 行业：${industry}；生成时间：${generatedAt}；引擎：builtin-fallback（未经过独立核查引擎，claims 未做逐条核查）。`,
+    ...R.fallbackHeader(industry, generatedAt, disclaimerOf(locale)).split('\n'),
     '',
   ]
   for (const section of draft.sections) {
@@ -356,50 +361,50 @@ export function renderFallbackMarkdown(industry: string, draft: ReportDraft, evi
       lines.push(`${paragraph.text}${markers}`, '')
     }
   }
-  lines.push('## 附录：来源回溯表', '', '| 证据 | 来源 | SHA-256 | 抓取时间 |', '|---|---|---|---|')
+  lines.push(R.appendixSources, '', R.sourceTableHeader, '|---|---|---|---|')
   for (const item of evidence) {
-    lines.push(`| ${item.id} | ${item.title}（\`${item.origin}\`） | \`${sha256Of(item.content)}\` | ${item.capturedAt} |`)
+    lines.push(`| ${item.id} | ${R.evidenceOrigin(item.title, item.origin)} | \`${sha256Of(item.content)}\` | ${item.capturedAt} |`)
   }
-  lines.push('', '## 附录：claims 清单（builtin-fallback，未核查）', '')
+  lines.push('', R.appendixClaims, '')
   if (draft.claims.length > 0) {
-    lines.push('| claim | 内容 | 证据 | 状态 |', '|---|---|---|---|')
+    lines.push(R.claimsTableHeader, '|---|---|---|---|')
     for (const claim of draft.claims) {
       lines.push(`| ${claim.id} | ${claim.text} | ${claim.evidenceIds.join(', ')} | unverified |`)
     }
   } else {
-    lines.push('无 claims。')
+    lines.push(R.noClaims)
   }
-  lines.push('', '## 附录：来源登记表（sources.json）', '')
+  lines.push('', R.appendixSourceRegistry, '')
   if (sources.length > 0) {
-    lines.push('| ref | 类型 | 内容形态 | 来源 | 快照 | 说明 | SHA-256 |', '|---|---|---|---|---|---|---|')
+    lines.push(R.sourceRegistryHeader, '|---|---|---|---|---|---|---|')
     for (const source of sources) {
       const origin = source.finalUrl !== undefined && source.finalUrl !== source.origin
         ? `${reportOrigin(source.origin, industryRoot)} → ${source.finalUrl}`
         : `\`${reportOrigin(source.origin, industryRoot)}\``
-      lines.push(`| ${source.ref} | ${sourceKindLabel(source.kind)} | ${source.contentKind ?? '全文'} | ${origin} | \`${source.contentPath ?? ''}\` | ${source.note ?? ''} | \`${source.sha256}\` |`)
+      lines.push(`| ${source.ref} | ${R.sourceKind(source.kind)} | ${source.contentKind ?? R.fullText} | ${origin} | \`${source.contentPath ?? ''}\` | ${source.note ?? ''} | \`${source.sha256}\` |`)
     }
   } else {
-    lines.push('无已登记来源。')
+    lines.push(R.noSources)
   }
-  lines.push('', '## 多视角（正反方）', '', '### 多方（bull · 利好/支撑）')
+  lines.push('', R.multiPerspective, '', R.bullHeading)
   if (perspectives.bull.length > 0) {
     for (const point of perspectives.bull) {
-      lines.push(`- ${point.text}${point.evidenceIds.length > 0 ? `（证据 ${point.evidenceIds.join(', ')}）` : ''}`)
+      lines.push(`- ${point.text}${point.evidenceIds.length > 0 ? R.evidenceSuffix(point.evidenceIds.join(', ')) : ''}`)
     }
   } else {
-    lines.push('- （无）')
+    lines.push(R.none)
   }
-  lines.push('', '### 空方（bear · 利空/风险）')
+  lines.push('', R.bearHeading)
   if (perspectives.bear.length > 0) {
     for (const point of perspectives.bear) lines.push(`- ${point.text}`)
   } else {
-    lines.push('- （无）')
+    lines.push(R.none)
   }
-  lines.push('', '## 机器对抗检查', '')
+  lines.push('', R.machineCheck, '')
   if (machineCheck.length > 0) {
     for (const finding of machineCheck) lines.push(`- ${finding}`)
   } else {
-    lines.push('未发现可攻击点。')
+    lines.push(R.noMachineCheck)
   }
   lines.push('')
   return lines.join('\n')
@@ -435,6 +440,7 @@ export interface FallbackManifest {
  * @param perspectives - the bull/bear synthesis to embed in report.md + manifest.
  * @param sources - registered sources to embed in report.md + manifest.
  * @param industryRoot - when supplied, absolute local source paths render root-relative.
+ * @param locale - fixed boilerplate language (default zh).
  * @returns the written file paths.
  */
 export async function writeFallbackReport(
@@ -448,6 +454,7 @@ export async function writeFallbackReport(
   perspectives: PerspectivesSynthesis = { bull: [], bear: [] },
   sources: readonly SourceEntry[] = [],
   industryRoot?: string,
+  locale: ReportLocale = 'zh',
 ): Promise<{ reportPath: string; manifestPath: string }> {
   await mkdir(reportDir, { recursive: true })
   const reportPath = join(reportDir, 'report.md')
@@ -457,7 +464,7 @@ export async function writeFallbackReport(
     industry,
     title: draft.title,
     generatedAt,
-    disclaimer: DISCLAIMER,
+    disclaimer: disclaimerOf(locale),
     evidence: evidence.map(item => ({
       id: item.id,
       title: item.title,
@@ -482,7 +489,7 @@ export async function writeFallbackReport(
     machineCheck: [...machineCheck],
     perspectives: { bull: [...perspectives.bull], bear: [...perspectives.bear] },
   }
-  await writeFile(reportPath, renderFallbackMarkdown(industry, draft, evidence, generatedAt, machineCheck, perspectives, sources, industryRoot), 'utf8')
+  await writeFile(reportPath, renderFallbackMarkdown(industry, draft, evidence, generatedAt, machineCheck, perspectives, sources, industryRoot, locale), 'utf8')
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
   return { reportPath, manifestPath }
 }

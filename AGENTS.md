@@ -11,6 +11,7 @@ Standalone DeepSeek Harness plugin repository (`dsh-industry-research`). Develop
 - `src/sources.ts` — the per-industry `sources.json` registry: stable `S<n>` refs, origins, and SHA-256 content hashes.
 - `src/company.ts` — company scan: text-format data files (no PDF), Markdown outlines, figure-candidate lines, `card.json` + `card.md`; optional `industries` labels.
 - `src/report.ts` — report assembly: evidence/sections/claims building, draft validation, the mechanical auto-draft, and the builtin-fallback Markdown + manifest renderer.
+- `src/report-text.ts` — localized fixed report boilerplate (`zh`/`en`) selected by `reportLocale`; data/findings/source notes keep their source language.
 - `src/engine-bridge.ts` — the optional `ctx.researchReport` contract, imported as **types only** from `dsh-research-report` (erased at build time — the built entry never imports it at runtime) plus the structural `ctx.get('researchReport')` lookup behind an `isResearchReportLike` guard. Never injected, never reached through a runtime import.
 - `src/web.ts` — the structural `ctx.web` lookup, the offline/unmounted loud failures, and per-request timeout signals.
 - `src/snapshots.ts` — bounded content-addressed page snapshots (`snapshots/<sha>.<html|txt>`) and their integrity check.
