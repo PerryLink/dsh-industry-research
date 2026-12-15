@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.37] - 2026-12-15
+
+### Fixed
+
+- Windows CI: the optional Office conversion test now compares the platform-native `<industryRoot>/converted` directory instead of hard-coding a POSIX `/converted/` substring. No runtime change.
+
 ## [0.3.36] - 2026-12-15
 
 ### Added
