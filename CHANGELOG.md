@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.36] - 2026-12-15
 
 ### Added
 
@@ -23,7 +23,7 @@
 - Report/source provenance: truncated fetches, final URLs, and same-URL content changes are no longer silently collapsed.
 - Engine-path provenance is disclosed: workspace evidence submitted inline is `originUnverified` by `dsh-research-report`; the result records that note.
 - Deterministic adversarial/perspective note jobs are labeled accurately (no model review claim).
-- `src/version.ts` now matches `package.json` (0.3.35) and the version gate checks it.
+- `src/version.ts` now matches `package.json` and the version gate checks it.
 - README no longer claims the attachment seam is image-only or that the plugin has no browser half.
 
 ### Changed
