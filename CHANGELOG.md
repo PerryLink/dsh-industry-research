@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.38] - 2026-12-17
+
+### Changed
+
+- Rebaseline to DeepSeek Harness 0.3.0-rc.3 (Cordis 4.2.1): refresh devDependencies, compatibility list, compat matrix, docs and lockfile; align the `schemastery` dev dependency to 3.20.1.
+- Refresh the opt-in industry-research preset to mirror the rc.3 Standard preset (adds `progress-updates`) and document Chat/Standard tool visibility.
+
 ## [0.3.37] - 2026-12-15
 
 ### Fixed
