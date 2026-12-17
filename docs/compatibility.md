@@ -26,7 +26,7 @@ This file keeps no separate version matrix of its own.
 - `pnpm install`
 - `pnpm run check` — aggregate gate, declared in `package.json`.
 - `pnpm test` — `vitest run`
-- The full `check` gate was run against DSH `0.3.0-rc.2` during this review; the weekly/profile Compat matrix smoke-tests `0.2.2-rc.5` (declared floor) and `0.3.0-rc.2` (latest tested).
+- The full `check` gate was run against DSH `0.3.0-rc.3` during this review; the weekly/profile Compat matrix smoke-tests `0.2.2-rc.5` (declared floor) and `0.3.0-rc.3` (latest tested).
 
 ## Known limitations
 

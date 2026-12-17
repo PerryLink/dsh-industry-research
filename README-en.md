@@ -12,7 +12,7 @@ Current version `0.3.37`.
 
 An industry and company research domain pack for DeepSeek Harness: four workspace-bound tools plus two methodology skills, public sources only, research support only.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.2` (2026-12-15).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-17).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -324,7 +324,7 @@ The plugin consumes public seams only and takes over no shared resource:
 - **With `dsh-base`** — `ctx.web` is composed by the base bundle; when missing, `industry_track` fails loud with mount guidance. The optional Office bridge needs a profile that mounts `ctx.officeKit`; a plugin client face needs a Web profile.
 - **Scheduled refresh uses the host scheduler** — the plugin registers no timer; use the host's schedule capability to run a prompt that calls `industry_track` with explicit `urls`/`feeds`. See [docs/scheduling.md](docs/scheduling.md).
 - **Continuous check-ups** — `.github/workflows/plugin-doctor.yml` runs the plugin doctor; the verdicts are whatever that workflow reports.
-- **The opt-in preset is a patch, not a bundle row** — applying `presets/industry-research.patch.yml` disables the host row and mounts the pack inside a new preset; it mirrors the DSH 0.3.0-rc.2 standard preset child list, so re-check it on a host upgrade.
+- **The opt-in preset is a patch, not a bundle row** — applying `presets/industry-research.patch.yml` disables the host row and mounts the pack inside a new preset; it mirrors the DSH 0.3.0-rc.3 standard preset child list, so re-check it on a host upgrade.
 
 ## Permissions & data
 
@@ -334,7 +334,7 @@ The plugin consumes public seams only and takes over no shared resource:
 
 | Dimension | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2` (verified 2026-12-15); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3` (verified 2026-12-17); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
 | Node | `^24.22.3 \|\| >=26.13.1`, ESM only (`"type": "module"`). |
 | Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`, and `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; all composed by the official `dsh-base` bundle). |
 | Platform | Anywhere DSH runs; the host half is TypeScript and the optional Web half is a lazy-CJS card bundle. |

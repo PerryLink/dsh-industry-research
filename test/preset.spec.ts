@@ -22,7 +22,7 @@ describe('opt-in research preset', () => {
   })
 
   it('carries the standard agent tool set so research sessions are not empty', () => {
-    for (const name of ['@deepseek-ai/dsh-tool-web', '@deepseek-ai/dsh-tool-fs', '@deepseek-ai/dsh-tool-skill', '@deepseek-ai/dsh-tool-jobs', '@deepseek-ai/dsh-tool-document']) {
+    for (const name of ['@deepseek-ai/dsh-progress-updates', '@deepseek-ai/dsh-tool-web', '@deepseek-ai/dsh-tool-fs', '@deepseek-ai/dsh-tool-skill', '@deepseek-ai/dsh-tool-jobs', '@deepseek-ai/dsh-tool-document']) {
       expect(preset).toContain(name)
     }
     expect(preset).toContain('research only, not investment advice')

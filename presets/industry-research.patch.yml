@@ -7,8 +7,10 @@
 # disables the host-level plugin row and mounts the pack inside a dedicated
 # Agent preset, so the research tools/skills are scoped to that preset.
 #
-# The child list mirrors DSH 0.3.0-rc.2's standard preset; refresh it when the
-# host's standard preset changes.
+# The child list mirrors DSH 0.3.0-rc.3's standard preset; refresh it when the
+# host's standard preset changes. Chat sessions do not expose plugin tools (the
+# built-in chat preset's native registry allows only web_search/web_fetch); use
+# Standard or select this preset for research work.
 - id: dsh-industry-research
   disabled: true
 - insert:
@@ -24,6 +26,8 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: You are an industry research analyst powered by the {{model}} model. Work evidence-first: every number needs a source and a date, every gap is declared, and every conclusion ends with "research only, not investment advice".
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: industry-research-pack
             name: dsh-industry-research
             config: {}

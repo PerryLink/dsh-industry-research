@@ -12,7 +12,7 @@
 
 面向 DeepSeek Harness 的行业/公司研究领域包：四个工作区工具 + 两个方法论技能，只读公开源，只做研究支持。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.2`（2026-12-15）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-17）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -324,7 +324,7 @@ profile patch 覆盖示例：
 - **与 `dsh-base`** —— `ctx.web` 由 base bundle 组合；缺失时 `industry_track` 响亮失败并给出挂载指引。可选 Office 桥需要 profile 挂载 `ctx.officeKit`；插件客户端面需要 Web profile。
 - **定时刷新交给宿主调度** —— 插件不注册定时器；用宿主的 schedule 能力运行一个提示词，调用带显式 `urls`/`feeds` 的 `industry_track`。见 [docs/scheduling.md](docs/scheduling.md)。
 - **持续体检** —— `.github/workflows/plugin-doctor.yml` 跑插件体检；结论以工作流输出为准。
-- **可选 preset 是 patch，不是 bundle 行** —— 应用 `presets/industry-research.patch.yml` 会禁用宿主行并在新 preset 内挂载本包；它镜像 DSH 0.3.0-rc.2 的 standard preset 子插件列表，升级宿主时需复核。
+- **可选 preset 是 patch，不是 bundle 行** —— 应用 `presets/industry-research.patch.yml` 会禁用宿主行并在新 preset 内挂载本包；它镜像 DSH 0.3.0-rc.3 的 standard preset 子插件列表，升级宿主时需复核。
 
 ## 权限与数据
 
@@ -334,7 +334,7 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2`（最近核验 2026-12-15）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3`（最近核验 2026-12-17）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
 | Node | `^24.22.3 \|\| >=26.13.1`，仅 ESM（`"type": "module"`）。 |
 | Peer 依赖 | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`，以及 `@deepseek-ai/dsh-tools`、`@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-skill-filesystem`（peer 范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`，官方 `dsh-base` bundle 均已组合）。 |
 | 平台 | 任何 DSH 可运行处；主机端为 TypeScript，可选 Web 端为 lazy-CJS 卡片 bundle。 |

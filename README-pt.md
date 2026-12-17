@@ -12,7 +12,7 @@ Versão atual `0.3.37`.
 
 Um pacote de domínio de pesquisa setorial e empresarial para o DeepSeek Harness: cinco ferramentas ligadas ao workspace, skills de metodologia em dois idiomas, cartões Web opcionais e apenas fontes públicas; apenas apoio à pesquisa.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-17).
 
 [Instalação](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -329,7 +329,7 @@ O `dsh-industry-research` só consome costuras públicas: `ctx.tools`, `ctx.skil
 
 | Dimensão | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.2` (verificado em 2026-12-15); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; as faixas de peers DSH estão em `package.json`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3` (verificado em 2026-12-17); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; as faixas de peers DSH estão em `package.json`. |
 | Node | `^24.22.3 \|\| >=26.13.1`, só ESM (`"type": "module"`). |
 | Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3` e `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (faixa peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; todos compostos pelo bundle oficial `dsh-base`). |
 | Plataforma | Onde o DSH rodar; o host é TypeScript e a metade Web opcional é um bundle de cartões lazy-CJS. |
