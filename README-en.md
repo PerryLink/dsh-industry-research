@@ -6,13 +6,13 @@
 
 # dsh-industry-research
 
-Current version `0.3.38`.
+Current version `0.3.39`.
 
 **Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared.**
 
 An industry and company research domain pack for DeepSeek Harness: four workspace-bound tools plus two methodology skills, public sources only, research support only.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-17).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -334,7 +334,7 @@ The plugin consumes public seams only and takes over no shared resource:
 
 | Dimension | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3` (verified 2026-12-17); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verified 2026-12-18); `engines.dsh`: `>=0.2.2-0 <0.4.0-0`; DSH peer package ranges are in `package.json`. |
 | Node | `^24.22.3 \|\| >=26.13.1`, ESM only (`"type": "module"`). |
 | Peer dependencies | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`, and `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem` (peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; all composed by the official `dsh-base` bundle). |
 | Platform | Anywhere DSH runs; the host half is TypeScript and the optional Web half is a lazy-CJS card bundle. |

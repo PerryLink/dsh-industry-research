@@ -6,13 +6,13 @@
 
 # dsh-industry-research
 
-当前版本 `0.3.38`。
+当前版本 `0.3.39`。
 
 **把一份行业研究做成可核查的证据链——每个数字带来源与日期，每个缺口如实声明。**
 
 面向 DeepSeek Harness 的行业/公司研究领域包：四个工作区工具 + 两个方法论技能，只读公开源，只做研究支持。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-17）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -334,7 +334,7 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3`（最近核验 2026-12-17）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4`（最近核验 2026-12-18）；`engines.dsh`：`>=0.2.2-0 <0.4.0-0`；DSH peer 包范围见 `package.json`。 |
 | Node | `^24.22.3 \|\| >=26.13.1`，仅 ESM（`"type": "module"`）。 |
 | Peer 依赖 | `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.3`，以及 `@deepseek-ai/dsh-tools`、`@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-skill-filesystem`（peer 范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`，官方 `dsh-base` bundle 均已组合）。 |
 | 平台 | 任何 DSH 可运行处；主机端为 TypeScript，可选 Web 端为 lazy-CJS 卡片 bundle。 |

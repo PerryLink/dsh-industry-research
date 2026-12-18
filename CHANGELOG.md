@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.3.39] - 2026-12-18
+
+- Compatibility: verify against DeepSeek Harness 0.3.0-rc.4 and refresh the README verification stamps; devDependencies/toolchain pins are aligned to 0.3.0-rc.4 (engines.dsh/peers only append >=0.3.0-0 <0.4.0-0 where the previous range did not already admit it).
+
 ## [0.3.38] - 2026-12-17
 
 ### Changed
