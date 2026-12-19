@@ -59,6 +59,9 @@ export type CardWebSource = {
   publishedAt?: string
 }
 
+/** Financial reporting basis for a company metric. */
+export type FinancialBasis = 'gaap' | 'non-gaap' | 'ifrs' | 'cas' | 'adjusted' | 'reported'
+
 /** One sourced price/value datum on a company card. */
 export type CompanyValuePoint = {
   /** Label (e.g. `股价`, `市值`, `营业收入`). */
@@ -71,6 +74,14 @@ export type CompanyValuePoint = {
   asOf: string
   /** Source citation: a sources.json ref (`S1`), a URL, or a workspace path (required). */
   source: string
+  /** Financial reporting basis (e.g. `gaap`, `non-gaap`, `reported`, `adjusted`). */
+  basis?: FinancialBasis
+  /** Accounting standard (e.g. `CAS`, `IFRS`, `US-GAAP`, `HKFRS`). */
+  accountingStandard?: string
+  /** Whether this figure reflects a retrospective restatement. */
+  restated?: boolean
+  /** Sticky provenance flag: true when derived from an unverified or partially unparseable source. */
+  originUnverified?: boolean
 }
 
 /** Built-in ticker/code formats a company card may declare. */

@@ -83,3 +83,56 @@ export function citationLabel(entry: SourceEntry | undefined, sourceRef: string)
   if (entry?.kind === 'model-note') return `${sourceRef}（模型笔记）`
   return sourceRef
 }
+
+/** Explicit marker inserted whenever a PDF segment cannot be extracted cleanly. */
+export const UNPARSEABLE_PDF_MARKER = '[需OCR/人工核查]'
+
+/**
+ * Immutable provenance propagation: once any upstream record carries
+ * `originUnverified: true`, the derived record MUST inherit `originUnverified: true`
+ * and cannot downgrade it back to `false`.
+ * @param parents - upstream records contributing to the derived item.
+ * @param derived - candidate derived record.
+ * @returns the derived record with immutable `originUnverified` enforced.
+ */
+export function propagateOriginUnverified<T extends object>(
+  parents: readonly { readonly originUnverified?: boolean }[],
+  derived: T & { readonly originUnverified?: boolean },
+): T & { readonly originUnverified?: boolean } {
+  const tainted = derived.originUnverified === true || parents.some(parent => parent.originUnverified === true)
+  if (!tainted) return derived
+  return { ...derived, originUnverified: true }
+}
+
+/** Result of scanning extracted PDF segments for unparseable/scanned regions. */
+export interface PdfSegmentAudit {
+  readonly text: string
+  readonly unparseableCount: number
+  readonly originUnverified: boolean
+}
+
+/**
+ * Audit extracted PDF page segments: replace empty or replacement-character-heavy
+ * segments with {@link UNPARSEABLE_PDF_MARKER} and mark `originUnverified: true`
+ * whenever any segment requires OCR or manual review.
+ * @param pages - per-page extracted text segments from an external PDF bridge.
+ * @returns audited combined text plus unparseable count and provenance flag.
+ */
+export function markUnparseablePdfSegments(pages: readonly string[]): PdfSegmentAudit {
+  let unparseableCount = 0
+  const normalized = pages.map((page, idx) => {
+    const trimmed = page.trim()
+    const replacementCount = (trimmed.match(/\uFFFD/gu) ?? []).length
+    const isGarbled = trimmed.length === 0 || (trimmed.length > 0 && replacementCount / trimmed.length > 0.15)
+    if (isGarbled) {
+      unparseableCount += 1
+      return `Page ${idx + 1}: ${UNPARSEABLE_PDF_MARKER}`
+    }
+    return trimmed
+  })
+  return {
+    text: normalized.join('\n\n'),
+    unparseableCount,
+    originUnverified: unparseableCount > 0,
+  }
+}
