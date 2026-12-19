@@ -41,6 +41,8 @@ dsh plugin --profile <name> add dsh-industry-research
 
 O `dsh-industry-research` divide a pesquisa setorial em um pipeline reproduzível: montar o mapa da cadeia industrial, acompanhar políticas e notícias de fontes públicas, escanear empresas em cartões e, por fim, montar um relatório auditável. Toda métrica com valor precisa de um `sourceRef`; toda lacuna é um espaço explícito e não um número inventado; o relatório vai para o motor de selagem ou segue o caminho de fallback embutido e declara isso com honestidade. Apenas apoio à pesquisa: sem trading, sem previsão de preços e sem fontes pagas ou com login.
 
+**Fluxo de pesquisa e investimento.** O analista pode trabalhar em linguagem natural: perguntar pelo tamanho, crescimento e concentração de um setor, deixar o modelo mapear a cadeia e escanear fontes públicas, e depois revisar as lacunas declaradas e o relatório com fontes. As mesmas evidências podem ser entregues ao `dsh-research-report` como relatório selado que qualquer um pode reverificar. Fontes pagas ou com login continuam fora de escopo; nada aqui negocia nem prevê preços.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="Estrutura do dsh-industry-research: três produtores convergem — industry_map (chain.json + sources.json, chain.svg opcional), industry_track (timeline.jsonl) e company_scan (card.json + card.md) — num registro de evidência (E-chain / E-timeline / E-company-&lt;slug&gt;, cada um com sha256); o portão de contrato do industry_report verifica blocos e parágrafos, requisitos de fonte e asOf, resíduos de placeholder e claims→evidenceIds, além de uma checagem adversarial determinística e, opcionalmente, revisão vermelha e notas bull/bear via ctx.jobs; duas saídas: ctx.researchReport selado (sealHash + veredictos por claim) ou builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); a fita versions.jsonl registra cada gravação de map/scan/report e verifica o hash na leitura, falhando alto se não coincidir; linhas tracejadas marcam capacidades opcionais como ctx.web e ctx.jobs">
@@ -324,6 +326,8 @@ O plugin só consome costuras públicas e não assume nenhum recurso compartilha
 ## Permissões e dados
 
 O `dsh-industry-research` só consome costuras públicas: `ctx.tools`, `ctx.skills` e, com busca opcional, `ctx.web` e `ctx.researchReport`. Não faz nenhum acesso de rede próprio (toda a recuperação passa pelo `ctx.web` com a seleção de provedor do deployment e seus timeouts configurados), não guarda credenciais e só grava dentro do workspace da sessão em `industryRoot`. Apenas fontes públicas são usadas; as pagas ou com login ficam fora: passe suas próprias exportações como `dataFiles`.
+
+- **Telemetria**: nenhuma. O plugin não adiciona análises, não tem conta hospedada e não envia dados à PerryLink (veja [PRIVACY.md](PRIVACY.md)).
 
 ## Compatibilidade
 

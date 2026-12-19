@@ -41,6 +41,8 @@ dsh plugin --profile <name> add dsh-industry-research
 
 `dsh-industry-research` उद्योग शोध को एक दोहराने योग्य पाइपलाइन में बाँटता है: पहले उद्योग-श्रृंखला का नक्शा बनाएँ, फिर सार्वजनिक स्रोतों से नीति और समाचार ट्रैक करें, फिर कंपनियों को कार्ड में स्कैन करें, और अंत में एक जाँचने योग्य रिपोर्ट तैयार करें। मूल्य वाली हर मीट्रिक के साथ `sourceRef` अनिवार्य है; हर अंतराल एक स्पष्ट स्लॉट है, गढ़ी हुई संख्या नहीं; रिपोर्ट या तो सीलिंग इंजन को जाती है या अंतर्निहित फ़ॉलबैक मार्ग लेती है और यह ईमानदारी से घोषित करती है। केवल शोध-सहायता: कोई ट्रेडिंग नहीं, कोई मूल्य-पूर्वानुमान नहीं, कोई सशुल्क या लॉगिन-वाला स्रोत नहीं।
 
+**शोध और निवेश वर्कफ़्लो।** विश्लेषक सरल भाषा में ही काम कर सकता है: किसी उद्योग का आकार, वृद्धि और संकेंद्रण पूछें, मॉडल को श्रृंखला का नक्शा बनाने और सार्वजनिक स्रोत स्कैन करने दें, फिर घोषित अंतरालों और स्रोत-बद्ध रिपोर्ट की जाँच करें। वही साक्ष्य `dsh-research-report` को सौंपकर एक सीलबंद रिपोर्ट बनवाई जा सकती है जिसे कोई भी दोबारा जाँच सकता है। सशुल्क या लॉगिन-आधारित स्रोत अभी भी दायरे से बाहर हैं; यहाँ कुछ भी ट्रेड या मूल्य-पूर्वानुमान नहीं करता।
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research संरचना: तीन उत्पादक एक साथ आते हैं — industry_map (chain.json + sources.json, वैकल्पिक chain.svg), industry_track (timeline.jsonl) और company_scan (card.json + card.md) — एक साक्ष्य रजिस्टर में (E-chain / E-timeline / E-company-&lt;slug&gt;, हर एक sha256 के साथ); industry_report का अनुबंध-द्वार ब्लॉक और पैराग्राफ, स्रोत और asOf आवश्यकताएँ, placeholder अवशेष और claims→evidenceIds जाँचता है, साथ में निर्धारक adversarial जाँच और वैकल्पिक ctx.jobs लाल-टीम समीक्षा व bull/bear नोट्स; दो निकास: ctx.researchReport सीलबंद (sealHash + प्रति-claim निर्णय) या builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); versions.jsonl लेजर हर map/scan/report लेखन दर्ज करता है और पढ़ते समय hash जाँचता है, मेल न खाने पर ज़ोर से विफल होता है; बिंदुदार रेखाएँ ctx.web और ctx.jobs जैसी वैकल्पिक रनटाइम क्षमताएँ दर्शाती हैं">
@@ -325,6 +327,8 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 ## अनुमतियाँ और डेटा
 
 `dsh-industry-research` केवल सार्वजनिक सीमों का उपभोग करता है: `ctx.tools`, `ctx.skills`, और वैकल्पिक खोज के रूप में `ctx.web` तथा `ctx.researchReport`। यह स्वयं कोई नेटवर्क पहुँच नहीं करता (सारी पुनर्प्राप्ति `ctx.web` से, deployment के provider चयन और आपके कॉन्फ़िगर किए टाइमआउट के साथ), कोई क्रेडेंशियल नहीं रखता, और केवल सत्र वर्कस्पेस के भीतर `industryRoot` में लिखता है। केवल सार्वजनिक स्रोत प्रयुक्त होते हैं; सशुल्क या लॉगिन-वाले स्रोत दायरे से बाहर हैं — अपने निर्यात `dataFiles` के रूप में दें।
+
+- **टेलीमेट्री**: कोई नहीं। यह प्लगइन कोई एनालिटिक्स नहीं जोड़ता, इसका कोई होस्टेड खाता नहीं है, और यह PerryLink को कोई डेटा नहीं भेजता (देखें [PRIVACY.md](PRIVACY.md))।
 
 ## संगतता
 

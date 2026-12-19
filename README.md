@@ -47,6 +47,8 @@ README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-industry-
 
 `dsh-industry-research` 把行业研究拆成一条可回放的流水线：先建产业链结构图，再跟踪公开源政策与要闻，然后扫描公司出速览卡，最后组装成可核查报告。每个带值的指标必须带 `sourceRef`，每个缺口是显式槽位而不是编造的数字；报告要么交给封存引擎，要么走内置降级路径并如实标注。它只做研究支持：不接交易、不预测价格、不使用付费或需登录的数据源。
 
+**研究与投研工作流。** 分析师不必写代码：直接用自然语言问某个行业的规模、增速与集中度，模型负责建产业链图、扫描公开源，随后检查显式缺口与带来源的报告；同一批证据可交给 `dsh-research-report` 封存成任何可复核的报告。付费或需登录的数据源不在范围内；本插件不交易、不预测价格。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research 结构图：三源汇流——左侧 industry_map（chain.json + sources.json + 可选 chain.svg）、industry_track（timeline.jsonl）、company_scan（card.json + card.md）分别汇入证据登记簿（E-chain / E-timeline / E-company-&lt;slug&gt;，逐份 sha256）；industry_report 契约闸门校验区块与段落、来源与日期（sourceRef / statusAsOf / card asOf）、占位符残留与 claims→evidenceIds，并跑确定性对抗检查与可选的确定性审阅/正反方笔记；右侧双出海口：ctx.researchReport 封存（sealHash + 逐 claim 结论）或 builtin-fallback（reports/&lt;ts&gt;/report.md + manifest.json，claims unverified）；底部 versions.jsonl 账本带记录 map/track/source/scan/report 的每次落盘，读取时校验哈希、不一致即响亮失败；虚线表示 ctx.web / ctx.jobs 等运行时查找的可选缝隙">
@@ -329,6 +331,8 @@ profile patch 覆盖示例：
 ## 权限与数据
 
 `dsh-industry-research` 只消费公开缝隙：`ctx.tools`、`ctx.skills`，以及可选查找的 `ctx.web` 与 `ctx.researchReport`。本插件自身不发起任何网络访问（一切检索经 `ctx.web`，provider 选择与超时由部署方与你的配置决定），不存凭据，只在会话工作区的 `industryRoot` 下写文件。只使用公开源；付费或需登录的数据源不在范围内——请自行导出后作为 `dataFiles` 传入。
+
+- **遥测**：无。本插件不含分析统计、没有托管账户，也不向 PerryLink 发送任何数据（见 [PRIVACY.md](PRIVACY.md)）。
 
 ## 兼容性
 

@@ -41,6 +41,8 @@ dsh plugin --profile <name> add dsh-industry-research
 
 `dsh-industry-research` splits industry research into a replayable pipeline: build the industry-chain map, track public-source policy and news, scan companies into cards, then assemble an auditable report. Every metric with a value must carry a `sourceRef`; every gap is an explicit slot rather than a fabricated number; a report either goes to the sealing engine or takes the builtin fallback path and says so honestly. Research support only: no trading, no price prediction, no paid or login-walled sources.
 
+**Research and investment workflow.** An analyst can stay in plain language: ask for an industry's size, growth and concentration, let the model map the chain and scan public sources, then inspect the declared gaps and the source-bound report. The same evidence can be handed to `dsh-research-report` for a sealed report anyone can re-check. Paid or login-walled sources remain out of scope; nothing here trades or predicts prices.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-dark.svg">
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-industry-research/main/docs/assets/dsh-industry-research-flow-v5-light.svg" width="100%" alt="dsh-industry-research structure: three producers converge — industry_map (chain.json + sources.json, optional chain.svg), industry_track (timeline.jsonl) and company_scan (card.json + card.md) — into one evidence register (E-chain / E-timeline / E-company-&lt;slug&gt;, each with sha256); the industry_report contract gate checks blocks and paragraphs, source and asOf requirements, placeholder residue and claims→evidenceIds, plus a deterministic adversarial check and optional ctx.jobs red review and bull/bear notes; two outlets: ctx.researchReport sealed (sealHash + per-claim verdicts) or builtin-fallback (reports/&lt;ts&gt;/report.md + manifest.json, claims unverified); the versions.jsonl ledger tape records every map/scan/report write and verifies the hash on read, failing loud on mismatch; dashed strokes mark optional runtime seams such as ctx.web and ctx.jobs">
@@ -329,6 +331,8 @@ The plugin consumes public seams only and takes over no shared resource:
 ## Permissions & data
 
 `dsh-industry-research` consumes only public seams: required `ctx.tools` and `ctx.skills`; optional `ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, and `ctx.commands`. It reads/writes only the session workspace (including `snapshots/` and converted Office text) and exposes a read-only `ctx.industryResearch` service. It performs no network access of its own (all retrieval goes through `ctx.web` with the deployment's provider selection and your configured timeouts), stores no credentials, and writes only inside the session workspace under `industryRoot`. Only public sources are used; paid or login-walled sources are out of scope — pass your own exports in as `dataFiles`.
+
+- **Telemetry**: none. This plugin adds no analytics, has no hosted account, and sends no data to PerryLink (see [PRIVACY.md](PRIVACY.md)).
 
 ## Compatibility
 
