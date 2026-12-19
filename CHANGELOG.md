@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.40] - 2026-12-19
+
 - Docs: add explicit no-telemetry statements to all five READMEs and describe the non-programming research/investment workflow, including the handoff to `dsh-research-report` for sealed reports.
 
 ## [0.3.39] - 2026-12-18

@@ -6,7 +6,7 @@
 
 # dsh-industry-research
 
-Current version `0.3.39`.
+Current version `0.3.40`.
 
 **Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared.**
 

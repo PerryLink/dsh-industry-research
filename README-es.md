@@ -6,7 +6,7 @@
 
 # dsh-industry-research
 
-Versión actual `0.3.39`.
+Versión actual `0.3.40`.
 
 **Convierte una investigación sectorial en una cadena de evidencia verificable: cada cifra lleva fuente y fecha, cada hueco se declara.**
 
