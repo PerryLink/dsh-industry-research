@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.41] - 2026-12-20
+
+- Add v2 modules, tests and main-entry wiring.
+
 ## [0.3.40] - 2026-12-19
 
 - Docs: add explicit no-telemetry statements to all five READMEs and describe the non-programming research/investment workflow, including the handoff to `dsh-research-report` for sealed reports.
