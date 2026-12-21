@@ -14,7 +14,7 @@ const preset = readFileSync(join(root, 'presets', 'industry-research.patch.yml')
 
 describe('opt-in research preset', () => {
   it('disables the host row and mounts the pack inside its own preset', () => {
-    expect(preset).toContain('- id: dsh-industry-research\n  disabled: true')
+    expect(preset).toContain('- id: perrylink-industry-research\n  disabled: true')
     expect(preset).toContain('- id: preset-industry-research')
     expect(preset).toContain('id: industry-research')
     expect(preset).toContain("name: '@deepseek-ai/dsh-agent-preset'")

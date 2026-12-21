@@ -11,7 +11,7 @@
 # host's standard preset changes. Chat sessions do not expose plugin tools (the
 # built-in chat preset's native registry allows only web_search/web_fetch); use
 # Standard or select this preset for research work.
-- id: dsh-industry-research
+- id: perrylink-industry-research
   disabled: true
 - insert:
     - id: preset-industry-research
