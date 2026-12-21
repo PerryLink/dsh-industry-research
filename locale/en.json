@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Industry Research",
-    "description": "Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared."
+    "description": "Turn industry research into a checkable evidence chain — every number carries a source and a date, every gap is declared.",
+    "detail": "README-en.md"
   }
 }

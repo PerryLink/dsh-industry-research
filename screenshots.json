@@ -1,19 +1,5 @@
 [
   {
-    "path": "docs/assets/dsh-industry-research-hero.png",
-    "kind": "hero",
-    "alt": "dsh-industry-research terminal output",
-    "caption": "Illustrative mockup: rendered from dsh-industry-research test run; 141 tests passed.",
-    "illustrative": true
-  },
-  {
-    "path": "docs/assets/dsh-industry-research-demo.gif",
-    "kind": "demo",
-    "alt": "Animated dsh-industry-research terminal session",
-    "caption": "Illustrative mockup: The same run, assembled line by line.",
-    "illustrative": true
-  },
-  {
     "path": "docs/assets/dsh-industry-research-tool-card-2026-12-13.png",
     "kind": "tool-result-card",
     "alt": "dsh-industry-research real tool-result card: the industry_map call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",

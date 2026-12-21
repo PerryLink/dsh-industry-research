@@ -1,6 +1,6 @@
 {
   "name": "dsh-industry-research",
-  "description": "Industry and company research pack for DeepSeek Harness: zh/en methodology skills, industry-chain maps, bounded RSS/URL tracking, company cards, auditable reports, Web tool cards, and a read-only service. Research only — not investment advice.",
+  "description": "Industry and company research pack for DeepSeek Harness: zh/en methodology skills, industry-chain maps, bounded RSS/URL tracking, company cards, auditable reports, Web tool cards, and a read-only public-source service.",
   "author": "dsh-industry-research contributors",
   "repository": {
     "type": "git",
@@ -14,6 +14,7 @@
   "type": "module",
   "main": "./lib/index.js",
   "types": "./lib/types/index.d.ts",
+  "icon": "./icon.svg",
   "exports": {
     ".": {
       "types": "./lib/types/index.d.ts",
@@ -42,6 +43,7 @@
     "docs/*.md",
     "docs/assets/*",
     "LICENSE",
+    "PRIVACY.md",
     "locale/*.json",
     "icon.svg"
   ],
