@@ -7,7 +7,7 @@
 # capability (ctx.web) and the report engine (ctx.researchReport) are optional
 # and looked up at execution time, never injected.
 - insert:
-    - id: dsh-industry-research
+    - id: perrylink-industry-research
       name: dsh-industry-research
       config:
         # Master switch. On by default; `false` mounts nothing at all.

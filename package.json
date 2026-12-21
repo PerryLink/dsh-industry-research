@@ -1,6 +1,6 @@
 {
   "name": "dsh-industry-research",
-  "description": "Industry and company research domain pack for DeepSeek Harness: methodology skills (zh/en), an industry-chain model (industry_map), public-source tracking with bounded snapshots and RSS/URL support (industry_track), explicit source registration (industry_source), company cards with optional Office conversion (company_scan), and auditable reports with an optional ctx.researchReport bridge and builtin Markdown fallback (industry_report). Includes Web tool cards, a read-only ctx.industryResearch service, and an optional research preset. Research only — not investment advice.",
+  "description": "Industry and company research pack for DeepSeek Harness: zh/en methodology skills, industry-chain maps, bounded RSS/URL tracking, company cards, auditable reports, Web tool cards, and a read-only service. Research only — not investment advice.",
   "author": "dsh-industry-research contributors",
   "repository": {
     "type": "git",
@@ -127,8 +127,8 @@
     "report"
   ],
   "engines": {
-    "node": "^24.22.3 || >=26.13.1",
-    "dsh": ">=0.2.2-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "packageManager": "pnpm@11.7.0",
   "peerDependencies": {
@@ -161,7 +161,7 @@
     "@deepseek-ai/dsh-web": "0.3.0-rc.4",
     "@deepseek-ai/dsh-util-values": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "3.20.1",
-    "@types/node": "^22.19.0",
+    "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "^3.2.0",
     "oxlint": "0.18.1",
     "vitest": "^3.2.0",
