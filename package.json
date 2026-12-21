@@ -14,7 +14,7 @@
   "type": "module",
   "main": "./lib/index.js",
   "types": "./lib/types/index.d.ts",
-  "icon": "./icon.svg",
+  "icon": "icon.svg",
   "exports": {
     ".": {
       "types": "./lib/types/index.d.ts",
@@ -199,6 +199,5 @@
     "type": "individual",
     "url": "https://github.com/sponsors/PerryLink"
   },
-  "version": "0.3.41",
-  "icon": "icon.svg"
+  "version": "0.3.42"
 }
