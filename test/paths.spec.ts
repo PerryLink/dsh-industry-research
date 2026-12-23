@@ -36,14 +36,23 @@ describe('resolveWorkspaceFile', () => {
     expect(resolveWorkspaceFile(cwd, resolve(cwd, 'inner.md'))).toBe(resolve(cwd, 'inner.md'))
   })
 
-  it('rejects a symlink whose real path escapes the workspace', () => {
+  it('rejects a symlink whose real path escapes the workspace', (ctx) => {
     const base = mkdtempSync(resolve(tmpdir(), 'ir-path-guard-'))
     try {
       const workspace = resolve(base, 'workspace')
       mkdirSync(workspace)
       const outside = resolve(base, 'outside.md')
       writeFileSync(outside, 'outside')
-      symlinkSync(outside, resolve(workspace, 'linked.md'))
+      try {
+        symlinkSync(outside, resolve(workspace, 'linked.md'))
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code
+        if (code === 'EPERM' || code === 'EACCES' || code === 'ENOSYS') {
+          ctx.skip('symlink creation is not permitted on this platform')
+          return
+        }
+        throw error
+      }
       expect(() => resolveWorkspaceFile(workspace, 'linked.md')).toThrow(/symlink/u)
     } finally {
       rmSync(base, { recursive: true, force: true })
