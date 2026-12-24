@@ -5,4 +5,4 @@
  */
 
 /** The package version. */
-export const VERSION = '0.3.43'
+export const VERSION = '0.3.44'

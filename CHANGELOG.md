@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.44] - 2026-12-24
+
+### Changed
+
+- fix(preset): remove workflowEngine and workflow-ptc rows removed in DSH 0.4.0
+- style(theme): adapt client UI to DSH dark mode (--dsw-alias-* tokens)
+
 ## [0.3.43] - 2026-12-23
 
 - Maintenance release: sync the latest repository state, metadata and documentation.
