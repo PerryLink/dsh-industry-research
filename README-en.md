@@ -11,7 +11,7 @@
 A DeepSeek Harness domain pack for industry and company research: 5 workspace tools, 2 bilingual methodology skills, and an append-only `versions.jsonl` artifact ledger. Every numeric metric requires a registered `sourceRef`, missing values stay explicit gap slots, and outbound fetches run only on public sources via `ctx.web` for research support.
 
 <!-- automd:compat -->
-> Compatibility: DSH `>=0.2.2-0 <0.4.0-0` · Node `^24.22.3 || >=26.13.1` · License `Apache-2.0` · Last verified `dsh-v0.3.0-rc.4` (2026-12-18)
+> Compatibility: DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · License `Apache-2.0` · Last verified `dsh-v0.4.0-alpha.1` (2026-12-24)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -223,7 +223,7 @@ No. It reads `.md/.txt/.csv/.tsv/.json` (plus Office formats when `ctx.officeKit
 
 | Dimension | Status |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (last verified `dsh-v0.3.0-rc.4`, 2026-12-18) |
+| Harness | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` (last verified `dsh-v0.4.0-alpha.1`, 2026-12-24) |
 | Node | `^24.22.3 \|\| >=26.13.1` (ESM) |
 | Platform | Cross-platform (TypeScript host + optional lazy-CJS Web tool cards) |
 | Optional services | `ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, `ctx.commands` |

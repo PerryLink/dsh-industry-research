@@ -11,7 +11,7 @@
 Un paquete de dominio de DeepSeek Harness para investigación sectorial y empresarial: 5 herramientas de espacio de trabajo, 2 skills metodológicas bilingües y un registro de artefactos `versions.jsonl` solo de anexado. Cada métrica numérica exige una referencia `sourceRef` registrada, los valores faltantes permanecen como huecos explícitos y las consultas salientes se ejecutan solo sobre fuentes públicas mediante `ctx.web` como apoyo de investigación.
 
 <!-- automd:compat -->
-> Compatibilidad: DSH `>=0.2.2-0 <0.4.0-0` · Node `^24.22.3 || >=26.13.1` · Licencia `Apache-2.0` · Última verificación `dsh-v0.3.0-rc.4` (2026-12-18)
+> Compatibilidad: DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · Licencia `Apache-2.0` · Última verificación `dsh-v0.4.0-alpha.1` (2026-12-24)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -223,7 +223,7 @@ No. Lee `.md/.txt/.csv/.tsv/.json` (además de formatos Office si `ctx.officeKit
 
 | Dimensión | Estado |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (última verificación `dsh-v0.3.0-rc.4`, 2026-12-18) |
+| Harness | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` (última verificación `dsh-v0.4.0-alpha.1`, 2026-12-24) |
 | Node | `^24.22.3 \|\| >=26.13.1` (ESM) |
 | Plataforma | Multiplataforma (host TypeScript + tarjetas Web lazy-CJS opcionales) |
 | Servicios opcionales | `ctx.web`, `ctx.researchReport`, `ctx.jobs`, `ctx.officeKit`, `ctx.commands` |
