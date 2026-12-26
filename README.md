@@ -45,8 +45,6 @@ dsh plugin --profile web add dsh-industry-research
    ```sh
    # npm 渠道（推荐）
    dsh plugin --profile web add dsh-industry-research
-   # 1024 商店渠道：先 npm i -g dsh1024，再
-   dsh1024 plugin --profile web add dsh-industry-research
    # git 渠道（钉 commit 或最新 main）
    dsh plugin --profile web add github:PerryLink/dsh-industry-research
    ```
@@ -65,7 +63,10 @@ dsh plugin --profile web add dsh-industry-research
 3. **验证与卸载**：
 
    ```sh
+   # macOS / Linux
    dsh --profile web --dump-config | grep dsh-industry-research
+   # Windows PowerShell
+   dsh --profile web --dump-config | Select-String dsh-industry-research
    # 会话内示例：加载 industry-research-method 技能，先 industry_map 建图，再 industry_track 跟踪，最后 industry_report 出报告
    # 卸载：dsh plugin --profile web remove dsh-industry-research
    ```

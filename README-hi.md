@@ -45,8 +45,6 @@ dsh plugin --profile web add dsh-industry-research
    ```sh
    # npm चैनल (अनुशंसित)
    dsh plugin --profile web add dsh-industry-research
-   # 1024 स्टोर चैनल: npm i -g dsh1024, फिर
-   dsh1024 plugin --profile web add dsh-industry-research
    # git चैनल (पिन किया गया कमिट या नवीनतम main)
    dsh plugin --profile web add github:PerryLink/dsh-industry-research
    ```
@@ -66,6 +64,8 @@ dsh plugin --profile web add dsh-industry-research
 
    ```sh
    dsh --profile web --dump-config | grep dsh-industry-research
+   # Windows PowerShell
+   dsh --profile web --dump-config | Select-String dsh-industry-research
    # सत्र में: industry-research-method लोड करें, industry_map → industry_track → industry_report चलाएं
    # अनइंस्टॉल: dsh plugin --profile web remove dsh-industry-research
    ```
