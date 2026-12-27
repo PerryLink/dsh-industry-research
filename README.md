@@ -11,7 +11,7 @@
 面向 DeepSeek Harness 的行业与公司研究领域包：提供 5 个工作区工具、2 套中英双语方法论技能与追加式版本账本 `versions.jsonl`。任何带值的指标都必须绑定已登记的 `sourceRef`，无值槽位显式保留为缺口；仅读公开来源与工作区数据，专注研究支持。
 
 <!-- automd:compat -->
-> 兼容性：DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · 协议 `Apache-2.0` · 最近核验 `dsh-v0.4.0-alpha.1`（2026-12-24）
+> 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · 协议 `Apache-2.0` · 最近核验 `dsh-v0.4.0-rc.1`（2026-12-24）
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -29,6 +29,11 @@ dsh plugin --profile web add dsh-industry-research
 *真实截图（2026-12-13，DSH `dsh-v0.3.0-rc.1` Web UI）：基于仓内白酒 fixtures 运行 `industry_map`、`company_scan` 与 `industry_report` 的真实工具卡片渲染。仅供研究，不构成投资建议。*
 
 *社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-industry-research>（[Gitee 镜像](https://gitee.com/perrylink/dsh-industry-research)）。*
+
+
+### 装完后第一句试试
+
+> 使用 dsh-industry-research 对当前工作区执行一次快速检查并输出结构化摘要。
 
 ## 它是什么
 
@@ -224,7 +229,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0`（最近核验 `dsh-v0.4.0-alpha.1`，2026-12-24） |
+| Harness | DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0`（最近核验 `dsh-v0.4.0-rc.1`，2026-12-24） |
 | Node | `^24.22.3 \|\| >=26.13.1`（ESM） |
 | 平台 | 全平台（宿主 TypeScript + 可选 Web lazy-CJS 工具卡片） |
 | 可选能力 | `ctx.web`、`ctx.researchReport`、`ctx.jobs`、`ctx.officeKit`、`ctx.commands` |
