@@ -153,7 +153,7 @@
     "@deepseek-ai/dsh-agent": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-llm": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-sandbox": "0.4.0-alpha.1",
-    "dsh-research-report": "0.4.14",
+    "dsh-research-report": "0.5.7",
     "@deepseek-ai/dsh-session": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-session-data": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-session-data-persisted": "0.4.0-alpha.1",
@@ -174,7 +174,7 @@
     "vitest": "^3.2.0",
     "@deepseek-ai/dsh-attachment": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-working-directory": "0.4.0-alpha.1",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.12",
     "typescript": "^5.9.0",
     "@deepseek-ai/dsh-package-manifest": "0.4.0-alpha.1",
     "react": "^19.3.1"
