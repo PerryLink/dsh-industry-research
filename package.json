@@ -182,7 +182,8 @@
     "tsdown": "^0.22.14",
     "typescript": "^5.9.0",
     "@deepseek-ai/dsh-package-manifest": "0.4.0-alpha.1",
-    "react": "^19.3.1"
+    "react": "^19.3.1",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "scripts": {
     "coverage": "vitest run --coverage",
