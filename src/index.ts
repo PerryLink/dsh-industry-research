@@ -20,6 +20,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 // Type-only: registers the `ctx.skills` Context merge for the inject.
 import type {} from '@deepseek-ai/dsh-skill'
 import { Config, resolveConfig } from './config.ts'
@@ -157,8 +158,8 @@ function resolveSkillsRoot(skillsDir: string | undefined, skillsLocale: 'zh' | '
  * @param config - raw plugin config.
  */
 export function apply(ctx: Context, config: Config = {}): void {
+  if (!isFiberLive(ctx)) return
   const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   const logger = ctx.logger('industry-research')
   if (!resolved.enabled) {
