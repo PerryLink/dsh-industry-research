@@ -157,6 +157,8 @@ function resolveSkillsRoot(skillsDir: string | undefined, skillsLocale: 'zh' | '
  * @param config - raw plugin config.
  */
 export function apply(ctx: Context, config: Config = {}): void {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   const logger = ctx.logger('industry-research')
   if (!resolved.enabled) {
@@ -199,6 +201,10 @@ export function apply(ctx: Context, config: Config = {}): void {
 
   // Optional human surface: only appears where the command service exists,
   // and never makes `commands` a required dependency of the plugin tree.
-  ctx.inject(['commands'], child => registerResearchCommand(child, resolved))
+  ctx.inject(['commands'], (child) => {
+    const childFiber = (child as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (fiber?.isDisposed || fiber?.signal?.aborted || childFiber?.isDisposed || childFiber?.signal?.aborted) return
+    registerResearchCommand(child, resolved)
+  })
   logger.info(`industry-research ${VERSION} mounted: 5 tools, skills from ${skillsRoot}`)
 }

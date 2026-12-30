@@ -11,7 +11,7 @@
 面向 DeepSeek Harness 的行业与公司研究领域包：提供 5 个工作区工具、2 套中英双语方法论技能与追加式版本账本 `versions.jsonl`。任何带值的指标都必须绑定已登记的 `sourceRef`，无值槽位显式保留为缺口；仅读公开来源与工作区数据，专注研究支持。
 
 <!-- automd:compat -->
-> 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · 协议 `Apache-2.0` · 最近核验 `dsh-v0.4.0-rc.1`（2026-12-24）
+> 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0`（已适配 `0.4.1-alpha.1` PTC 默认模式） · Node `^24.22.3 || >=26.13.1` · 协议 `Apache-2.0` · 最近核验 `dsh-v0.4.0-rc.1`（2026-12-24）
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -33,7 +33,7 @@ dsh plugin --profile web add dsh-industry-research
 
 ### 装完后第一句试试
 
-> 使用 dsh-industry-research 对当前工作区执行一次快速检查并输出结构化摘要。
+> 加载 industry-research-method 技能，先用 industry_map 构建产业链图并标注缺口，再用 industry_report 生成可核查研究报告。
 
 ## 它是什么
 
@@ -229,7 +229,7 @@ isError=true; error.message=chain 校验失败（1 项）：node "upstream-1" me
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0`（最近核验 `dsh-v0.4.0-rc.1`，2026-12-24） |
+| Harness | DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0`（最近核验 `dsh-v0.4.0-rc.1`，2026-12-24；已适配 `0.4.1-alpha.1` PTC 默认模式） |
 | Node | `^24.22.3 \|\| >=26.13.1`（ESM） |
 | 平台 | 全平台（宿主 TypeScript + 可选 Web lazy-CJS 工具卡片） |
 | 可选能力 | `ctx.web`、`ctx.researchReport`、`ctx.jobs`、`ctx.officeKit`、`ctx.commands` |
