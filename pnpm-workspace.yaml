@@ -9,6 +9,7 @@ onlyBuiltDependencies:
 minimumReleaseAgeExclude:
   - '@deepseek-ai/*'
   - dsh-research-report@0.4.14
+  - '@perrylink/dsh-core@0.1.0'
 allowBuilds:
   esbuild: true
 verifyDepsBeforeRun: false
